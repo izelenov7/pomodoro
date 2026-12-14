@@ -1,5 +1,4 @@
 import { useEffect, useState, type ChangeEvent } from 'react';
-import { cn } from '@/shared/lib/utils';
 import { Button, Card } from '@/shared/ui';
 import {
   DEFAULT_TIMER_SETTINGS,
@@ -8,11 +7,11 @@ import {
   phaseDurationMs,
   remainingMsOf,
   type TimerEvent,
-  type TimerPhase,
   type TimerSettings,
-} from './lib/timerEngine';
-import { onTimerEvent } from './lib/timerEvents';
-import { useTimerStore } from './store/timerStore';
+} from '../lib/timerEngine';
+import { onTimerEvent } from '../lib/timerEvents';
+import { PHASE_COLOR_VARS } from '../lib/phaseTheme';
+import { useTimerStore } from '../store/timerStore';
 
 const TURBO_SETTINGS: TimerSettings = {
   focusMinutes: 0.1,
@@ -20,12 +19,6 @@ const TURBO_SETTINGS: TimerSettings = {
   longBreakMinutes: 0.15,
   cyclesUntilLongBreak: 2,
   autoStartNextPhase: true,
-};
-
-const PHASE_DOT: Record<TimerPhase, string> = {
-  focus: 'bg-phase-focus',
-  shortBreak: 'bg-phase-short',
-  longBreak: 'bg-phase-long',
 };
 
 const EVENT_LABELS: Record<TimerEvent['type'], string> = {
@@ -98,7 +91,8 @@ export function TimerDebugPanel() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <span
-            className={cn('h-2.5 w-2.5 rounded-full', PHASE_DOT[timer.phase])}
+            className="h-2.5 w-2.5 rounded-full transition-colors duration-500"
+            style={{ backgroundColor: PHASE_COLOR_VARS[timer.phase] }}
             aria-hidden="true"
           />
           <h2 className="text-lg font-semibold tracking-tight text-ink">
