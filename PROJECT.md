@@ -106,43 +106,52 @@ Windows PowerShell 5.1 (pwsh 7 не установлен), WSL2 доступен
 
 ```
 pomodoro/
-├── .github/workflows/deploy.yml   # lint + typecheck + test + build + Pages
+├── .github/workflows/deploy.yml   # job quality (lint + typecheck + test) -> job deploy (build + Pages)
 ├── PROJECT.md                     # этот файл
 ├── README.md
-├── index.html
+├── index.html                     # инлайн-скрипт применения темы до загрузки бандла
 ├── package.json
-├── vite.config.ts                 # base '/pomodoro/', плагины react + tailwind + pwa
-├── tsconfig.json / tsconfig.app.json / tsconfig.node.json
-├── eslint.config.js
+├── vite.config.ts                 # условный base, алиас '@' -> src, блок test (Vitest + jsdom)
+├── tsconfig.json                  # единый строгий конфиг, types: node + vite/client
+├── eslint.config.js               # flat config: eslint 10 + typescript-eslint + react-hooks
+├── .prettierrc.json / .prettierignore / .editorconfig
 ├── .gitattributes                 # * text=auto eol=lf (Windows нормализует LF -> CRLF)
 ├── public/
-│   ├── sounds/                    # CC0-сигналы (mp3)
-│   └── icons/                     # PWA-иконки, maskable
+│   ├── favicon.svg
+│   ├── sounds/                    # (шаг 3) CC0-сигналы mp3
+│   └── icons/                     # (шаг 8) PWA-иконки, maskable
 └── src/
     ├── main.tsx
-    ├── App.tsx                    # композиция: фон, layout, активная вьюха
+    ├── App.tsx                    # композиция: useThemeSync + AppShell
+    ├── App.test.tsx
     ├── app/
-    │   ├── providers.tsx          # тема, звук, db-инициализация
-    │   └── layout/
+    │   ├── store/                 # uiStore: активная вьюха, тема
+    │   └── layout/                # AppShell, AppHeader, ViewNav, ViewOutlet, ThemeToggle
     ├── features/
-    │   ├── timer/                 # движок, store-slice, компоненты, тесты
-    │   ├── tasks/
-    │   ├── notes/
-    │   ├── settings/
-    │   └── background/            # Canvas-фон, пресеты, пользовательские изображения, темы
+    │   ├── timer/                 # (шаги 1-2) движок, store-slice, компоненты, тесты
+    │   ├── tasks/                 # (шаг 5)
+    │   ├── notes/                 # (шаг 6)
+    │   ├── settings/              # (шаг 7)
+    │   └── background/            # (шаг 4) Canvas-фон, пресеты, пользовательские изображения
     ├── shared/
-    │   ├── ui/                    # Button, Card, Modal, Switch, Slider, Select
-    │   ├── audio/                 # Web Audio-движок (синтез + семплы)
-    │   ├── db/                    # Dexie-схема, миграции из localStorage
-    │   ├── hooks/
-    │   ├── lib/                   # cn, formatTime, id
+    │   ├── ui/                    # Button, Card, Placeholder; далее Modal, Switch, Slider, Select
+    │   ├── audio/                 # (шаг 3) Web Audio-движок
+    │   ├── db/                    # (шаг 4+) Dexie-схема, миграции из localStorage
+    │   ├── hooks/                 # useThemeSync
+    │   ├── lib/                   # cn; далее formatTime, id
     │   └── types/
-    └── styles/
-        └── index.css              # @import tailwindcss, @theme-токены, базовые слои
+    ├── styles/
+    │   └── index.css              # @import tailwindcss, переменные тем, @theme inline, base-слой
+    └── test/
+        └── setup.ts               # cleanup после каждого теста
 ```
 
-Состояние: отдельные zustand-slices (`timer`, `tasks`, `notes`, `settings`, `background`) в одном store
-с persist-прослойкой в Dexie. Никакой бизнес-логики в компонентах — только отображение и вызовы действий.
+Каталоги с номером шага создаются на соответствующем шаге. `app/providers.tsx` появится, когда потребуется
+инициализация Dexie и аудио-контекста.
+
+Состояние: отдельные zustand-slices (`timer`, `tasks`, `notes`, `settings`, `background`) плюс общий `uiStore`
+(активная вьюха, тема) с persist-прослойкой в Dexie. Никакой бизнес-логики в компонентах — только отображение
+и вызовы действий.
 
 ---
 
@@ -199,9 +208,17 @@ pomodoro/
 
 ### 5.7 Деплой
 
-- GitHub Pages, `base: '/pomodoro/'`, адрес https://izelenov7.github.io/pomodoro/.
-- GitHub Actions по push в `main`: `npm ci` -> lint -> typecheck -> тесты -> build -> `actions/deploy-pages`.
+- GitHub Pages, адрес https://izelenov7.github.io/pomodoro/.
+- `base` условный: `'/pomodoro/'` для `vite build`, `'/'` для dev-сервера — поэтому локально приложение живёт
+  на http://localhost:5173/, а не на `/pomodoro/`.
+- GitHub Actions (`.github/workflows/deploy.yml`) по push в `main` и вручную: job `quality`
+  (lint -> typecheck -> test), затем job `deploy` (build -> configure-pages -> upload-pages-artifact -> deploy-pages).
+- Версии экшенов проверены по последним релизам 2026-12-14: `actions/checkout@v7`, `actions/setup-node@v7`
+  (инпуты `node-version`, `cache`), `actions/configure-pages@v6`, `actions/upload-pages-artifact@v5` (инпут `path`),
+  `actions/deploy-pages@v5` (выход `page_url`).
 - Ветка `main` (переименована из `master`).
+- Действие на стороне пользователя (однократно): Settings -> Pages -> Build and deployment -> Source: **GitHub Actions**.
+  Без этого автодеплой не публикует сайт.
 
 ---
 
@@ -210,7 +227,11 @@ pomodoro/
 ### 6.1 Windows / PowerShell 5.1
 
 - Операторов `&&` и `||` нет: цепочки через `;` либо `cmd /c "a && b"`.
+- Внутри `package.json`-скриптов `&&` работает: `npm config get script-shell` = null, то есть npm запускает
+  скрипты через cmd.exe (проверено 2026-12-14). Поэтому `"build": "tsc --noEmit && vite build"` безопасен.
 - npm вызывать как `& 'C:\Program Files\nodejs\npm.cmd' <команда>` (иначе резолвится `npm.ps1` и падает).
+- Прогресс git в stderr PowerShell помечает как ошибку (`NativeCommandError`) — это не падение, смотреть
+  нужно на `$LASTEXITCODE` и содержимое вывода.
 - Файлы писать в UTF-8 без BOM; `Set-Content`/`Out-File` по умолчанию пишут UTF-16LE и ломают кириллицу.
   Для гарантированного результата:
   `[System.IO.File]::WriteAllText($path, $text, (New-Object System.Text.UTF8Encoding($false)))`.
@@ -227,10 +248,20 @@ pomodoro/
 
 ### 6.3 Проверка и коммиты
 
-- Перед коммитом обязательно выполнить и показать результат: `lint`, `typecheck`, `test --run`, `build`.
+- Перед коммитом обязательно выполнить и показать результат: `npm run lint`, `npm run typecheck`, `npm test`,
+  `npm run build`, а также `npm run format:check`.
 - Не коммитить непроверенный код и не выдавать незавершённую работу за готовую.
 - Один шаг плана = один осмысленный коммит (или несколько атомарных).
 - Следующий шаг начинать только после явного одобрения пользователя; после каждого шага — отчёт и код на тестирование.
+
+### 6.4 Тесты
+
+- Раннер — Vitest 5 (конфигурация в `vite.config.ts`, блок `test`), окружение jsdom, `src/test/setup.ts`
+  делает `cleanup()` после каждого теста.
+- Глобалы Vitest не включены: `describe/it/expect/beforeEach` импортируются явно из `vitest`.
+- `@testing-library/jest-dom` не подключён — хватает обычных утверждений (`textContent`, `getAttribute`,
+  `toBeTruthy`); если на поздних шагах понадобятся матчеры доступности, добавим осознанно.
+- Тесты состояния и чистой логики (движок таймера, миграции, форматирование) важнее тестов вёрстки.
 
 ---
 
@@ -238,12 +269,16 @@ pomodoro/
 
 ```powershell
 & 'C:\Program Files\nodejs\npm.cmd' install
-& 'C:\Program Files\nodejs\npm.cmd' run dev        # http://localhost:5173
-& 'C:\Program Files\nodejs\npm.cmd' run lint
-& 'C:\Program Files\nodejs\npm.cmd' run typecheck
-& 'C:\Program Files\nodejs\npm.cmd' run test -- --run
-& 'C:\Program Files\nodejs\npm.cmd' run build
+& 'C:\Program Files\nodejs\npm.cmd' run dev          # http://localhost:5173/
+& 'C:\Program Files\nodejs\npm.cmd' run build        # tsc --noEmit && vite build
 & 'C:\Program Files\nodejs\npm.cmd' run preview
+& 'C:\Program Files\nodejs\npm.cmd' run lint
+& 'C:\Program Files\nodejs\npm.cmd' run lint:fix
+& 'C:\Program Files\nodejs\npm.cmd' run typecheck
+& 'C:\Program Files\nodejs\npm.cmd' test             # vitest run
+& 'C:\Program Files\nodejs\npm.cmd' run test:watch
+& 'C:\Program Files\nodejs\npm.cmd' run format
+& 'C:\Program Files\nodejs\npm.cmd' run format:check
 ```
 
 ---
@@ -254,8 +289,8 @@ pomodoro/
 
 | Шаг | Содержание | Статус |
 |---|---|---|
-| 0 | Скелет: Vite + React + TS + Tailwind v4, ESLint/Prettier, `.gitattributes`, токены темы, базовый layout, CI-деплой на Pages, README | Ожидает одобрения |
-| 1 | Движок таймера без UI: фазы, циклы, `endsAt`, точность в фоне, unit-тесты | Не начат |
+| 0 | Скелет: Vite + React + TS + Tailwind v4, ESLint/Prettier, `.gitattributes`, токены темы, базовый layout, CI-деплой на Pages, README | Готово 2026-12-14 |
+| 1 | Движок таймера без UI: фазы, циклы, `endsAt`, точность в фоне, unit-тесты | Ожидает одобрения |
 | 2 | UI таймера: SVG-прогресс, анимации переходов, управление, индикаторы циклов | Не начат |
 | 3 | Звук: Web Audio-движок, синтез + CC0-семплы, настройки, спектральная проверка | Не начат |
 | 4 | Динамический фон и темы: Canvas-слой, пресеты, пользовательские изображения в Dexie, оверлей | Не начат |
@@ -264,6 +299,26 @@ pomodoro/
 | 7 | Настройки: полный экран, все параметры, импорт/экспорт данных | Не начат |
 | 8 | PWA: офлайн, установка, иконки, уведомления | Не начат |
 | 9 | Полировка: a11y, горячие клавиши, мобильная адаптация, e2e, финальный деплой | Не начат |
+
+### Шаг 0 — итог (2026-12-14)
+
+Создано: `package.json`, единый `tsconfig.json`, `vite.config.ts` (условный `base`, алиас `@` -> `src`,
+блок `test`), `eslint.config.js` (flat), `.prettierrc.json`, `.prettierignore`, `.editorconfig`,
+`.gitattributes`, `.gitignore`, `index.html` (инлайн-скрипт темы до загрузки бандла), `public/favicon.svg`,
+`.github/workflows/deploy.yml`, `README.md`, а также `src/`: `main.tsx`, `App.tsx`, `styles/index.css`
+(токены тем), `app/store/uiStore.ts`, `app/layout/` (AppShell, AppHeader, ViewNav, ViewOutlet, ThemeToggle),
+`shared/hooks/useThemeSync.ts`, `shared/lib/utils.ts` (+ тест), `shared/ui/` (Button, Card, Placeholder),
+заглушки четырёх разделов в `features/`, `test/setup.ts`, `App.test.tsx`.
+
+Темы: переменные на `:root` и `[data-theme='dark']`, проброшены в Tailwind v4 через `@theme inline`
+(утилиты `bg-surface`, `text-ink`, `border-line`, `text-muted`, `bg-accent` и т.д.), переключатель в шапке,
+выбор сохраняется в `localStorage['pomodoro:theme']`, при первом входе — по `prefers-color-scheme`.
+
+Проверки (все выполнены локально, вывод показан пользователю): `lint` — 0 ошибок, `typecheck` — 0 ошибок,
+`test` — 5 тестов в 2 файлах, все прошли, `build` — успешно (`dist/index.html` 1.73 КБ,
+CSS 16.60 КБ / gzip 4.10 КБ, JS 257.40 КБ / gzip 80.93 КБ), `format:check` — чисто, dev-сервер отдаёт
+`/`, `/src/main.tsx` и `/src/styles/index.css` со статусом 200. В `dist/index.html` пути корректно
+префиксированы `/pomodoro/`.
 
 ---
 
@@ -278,6 +333,12 @@ pomodoro/
 | 2026-12-14 | Деплой — GitHub Pages + Actions, base `/pomodoro/` | Бесплатно, без внешних сервисов, как в старом проекте |
 | 2026-12-14 | Без роутера в v1, вьюхи через состояние | Проще деплой на Pages; глубокие ссылки не требуются |
 | 2026-12-14 | Ветка `main` вместо `master` | Конвенция Actions/Pages |
+| 2026-12-14 | Один `tsconfig.json` вместо связки `tsconfig.app/node` с project references | `tsc -b` требует `composite: true` у referenced-проектов — лишний риск и лишние файлы; один конфиг покрывает `src` и `vite.config.ts` (`types: ["node", "vite/client"]`) |
+| 2026-12-14 | `base` условный: `/pomodoro/` только для `vite build`, в dev — `/` | Локально удобнее корень, на деплой не влияет |
+| 2026-12-14 | Шрифты пока через Google Fonts `<link>`; на шаге 8 переходим на self-hosted (`@fontsource-variable`) | Внешний CDN несовместим с офлайн-PWA; менять в конце, чтобы не плодить сущности раньше времени |
+| 2026-12-14 | Тесты без `@testing-library/jest-dom`, с явным импортом `describe/it/expect` из `vitest` | Достаточно стандартных утверждений, меньше зависимостей и неопределённости с экспортами |
+| 2026-12-14 | Prettier игнорирует `*.md` | Иначе автоформат каждый раз перекраивает таблицы PROJECT.md и шумит в диффах |
+| 2026-12-14 | В CI взяты фактические последние мажоры экшенов (checkout v7, setup-node v7, configure-pages v6, upload-pages-artifact v5, deploy-pages v5) | Шаблоны из памяти ссылаются на устаревшие теги — workflow падает; версии и инпуты проверены по релизам и `action.yml` |
 
 ---
 
