@@ -16,7 +16,7 @@ describe('App', () => {
 
     expect(screen.getByRole('heading', { name: 'Помодоро' }).textContent).toBe('Помодоро');
     expect(screen.getByRole('tab', { name: 'Таймер' }).getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByText(/Круговой прогресс/)).toBeTruthy();
+    expect(screen.getByRole('tabpanel').id).toBe('panel-timer');
   });
 
   it('переключает разделы по клику на вкладке', async () => {
