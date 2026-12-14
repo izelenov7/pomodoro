@@ -320,6 +320,14 @@ CSS 16.60 КБ / gzip 4.10 КБ, JS 257.40 КБ / gzip 80.93 КБ), `format:chec
 `/`, `/src/main.tsx` и `/src/styles/index.css` со статусом 200. В `dist/index.html` пути корректно
 префиксированы `/pomodoro/`.
 
+CI (run 49394640980, коммит `c59f2e0`): job «Линт, типы, тесты» — успех (Lint, Typecheck, Test),
+job «Сборка и деплой на Pages» — Build успех, **Configure Pages — failure**, дальше шаги пропущены.
+Причина: в репозитории ещё не включён GitHub Pages. Авто-включение через `enablement: true` невозможно —
+по документации `actions/configure-pages` этот инпут требует токен не-GITHUB_TOKEN.
+Требуется однократное действие владельца репозитория: Settings -> Pages -> Build and deployment ->
+Source: **GitHub Actions**, затем Re-run failed jobs. Логи шагов по API без авторизации недоступны (403),
+диагноз поставлен по упавшему шагу и документации экшена.
+
 ---
 
 ## 9. Журнал решений
