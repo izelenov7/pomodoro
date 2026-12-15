@@ -27,7 +27,13 @@ export default tseslint.config(
     },
   },
   {
-    files: ['vite.config.ts', 'eslint.config.js', 'src/test/**/*.{ts,tsx}', '**/*.test.{ts,tsx}'],
+    files: [
+      'vite.config.ts',
+      'eslint.config.js',
+      'scripts/**/*.ts',
+      'src/test/**/*.{ts,tsx}',
+      '**/*.test.{ts,tsx}',
+    ],
     languageOptions: {
       globals: { ...globals.browser, ...globals.node },
     },

@@ -19,6 +19,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "audio:verify": "vite build --logLevel warn --ssr scripts/renderSounds.ts --outDir scripts/.build --emptyOutDir && node scripts/.build/renderSounds.js",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
