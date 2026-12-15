@@ -18,6 +18,13 @@ if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
   });
 }
 
+if (typeof HTMLCanvasElement !== 'undefined') {
+  // jsdom печатает «Not implemented» на getContext: по умолчанию отдаём null,
+  // а тесты, которым нужен контекст, ставят свой стаб (см. src/test/fakeDrawingContext.ts)
+  HTMLCanvasElement.prototype.getContext = (() =>
+    null) as unknown as HTMLCanvasElement['getContext'];
+}
+
 afterEach(() => {
   cleanup();
 });
