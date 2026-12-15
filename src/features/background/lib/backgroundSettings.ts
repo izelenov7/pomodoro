@@ -1,45 +1,57 @@
 import {
-  BACKGROUND_PRESETS,
-  DEFAULT_PRESET_BY_SCHEME,
+  DEFAULT_THEME_BY_SCHEME,
   isBackgroundEffect,
-  isBackgroundPresetId,
+  isThemeId,
+  THEMES,
   type BackgroundEffect,
-  type BackgroundPresetId,
   type ColorScheme,
-} from './presets';
+  type ThemeId,
+} from './themes';
 
 export const BACKGROUND_SETTINGS_STORAGE_KEY = 'pomodoro:background-settings';
 
+export type BackgroundSource = 'theme' | 'image';
+
+export const BACKGROUND_SOURCES: readonly BackgroundSource[] = ['theme', 'image'];
+
+export const SOURCE_LABELS: Record<BackgroundSource, string> = {
+  theme: 'Фон темы',
+  image: 'Своё изображение',
+};
+
 export const OVERLAY_RANGE = { min: 0, max: 0.85 } as const;
 export const SPEED_RANGE = { min: 0.25, max: 2 } as const;
+export const IMAGE_DIM_RANGE = { min: 0, max: 0.9 } as const;
+export const IMAGE_BLUR_RANGE = { min: 0, max: 20 } as const;
 
 export interface BackgroundSettings {
-  presetId: BackgroundPresetId;
+  /** Последняя тема каждой схемы — для переключателя в шапке */
+  lastThemeByScheme: Record<ColorScheme, ThemeId>;
+  source: BackgroundSource;
+  activeImageId: number | null;
   effect: BackgroundEffect;
   /** Прозрачность оверлея читаемости поверх фона, 0..0.85 */
   overlayOpacity: number;
   /** Множитель скорости анимации, 0.25..2 */
   speed: number;
   animate: boolean;
+  /** Затемнение пользовательского изображения, 0..0.9 */
+  imageDim: number;
+  /** Размытие пользовательского изображения в px, 0..20 */
+  imageBlur: number;
 }
 
 export const DEFAULT_BACKGROUND_SETTINGS: BackgroundSettings = {
-  presetId: DEFAULT_PRESET_BY_SCHEME.light,
-  effect: BACKGROUND_PRESETS[DEFAULT_PRESET_BY_SCHEME.light].effect,
+  lastThemeByScheme: { ...DEFAULT_THEME_BY_SCHEME },
+  source: 'theme',
+  activeImageId: null,
+  effect: THEMES[DEFAULT_THEME_BY_SCHEME.light].effect,
   overlayOpacity: 0.3,
   speed: 1,
   animate: true,
+  imageDim: 0.35,
+  imageBlur: 0,
 };
-
-export function defaultSettingsForScheme(scheme: ColorScheme): BackgroundSettings {
-  const presetId = DEFAULT_PRESET_BY_SCHEME[scheme];
-
-  return {
-    ...DEFAULT_BACKGROUND_SETTINGS,
-    presetId,
-    effect: BACKGROUND_PRESETS[presetId].effect,
-  };
-}
 
 function clamp(value: unknown, fallback: number, min: number, max: number): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) {
@@ -49,20 +61,33 @@ function clamp(value: unknown, fallback: number, min: number, max: number): numb
   return Math.min(max, Math.max(min, value));
 }
 
+function normalizeLastThemes(value: unknown): Record<ColorScheme, ThemeId> {
+  const source =
+    typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : {};
+
+  return {
+    light: isThemeId(source.light) ? source.light : DEFAULT_THEME_BY_SCHEME.light,
+    dark: isThemeId(source.dark) ? source.dark : DEFAULT_THEME_BY_SCHEME.dark,
+  };
+}
+
 /** Значения приходят из localStorage, поэтому нормализуются: неизвестное заменяется дефолтом */
 export function normalizeBackgroundSettings(input: unknown): BackgroundSettings {
   const source: Partial<BackgroundSettings> =
     typeof input === 'object' && input !== null ? (input as Partial<BackgroundSettings>) : {};
 
-  const presetId = isBackgroundPresetId(source.presetId)
-    ? source.presetId
-    : DEFAULT_BACKGROUND_SETTINGS.presetId;
+  const lastThemeByScheme = normalizeLastThemes(source.lastThemeByScheme);
   const effect = isBackgroundEffect(source.effect)
     ? source.effect
-    : BACKGROUND_PRESETS[presetId].effect;
+    : THEMES[lastThemeByScheme.light].effect;
 
   return {
-    presetId,
+    lastThemeByScheme,
+    source: source.source === 'image' ? 'image' : 'theme',
+    activeImageId:
+      typeof source.activeImageId === 'number' && Number.isFinite(source.activeImageId)
+        ? source.activeImageId
+        : null,
     effect,
     overlayOpacity: clamp(
       source.overlayOpacity,
@@ -73,6 +98,18 @@ export function normalizeBackgroundSettings(input: unknown): BackgroundSettings 
     speed: clamp(source.speed, DEFAULT_BACKGROUND_SETTINGS.speed, SPEED_RANGE.min, SPEED_RANGE.max),
     animate:
       typeof source.animate === 'boolean' ? source.animate : DEFAULT_BACKGROUND_SETTINGS.animate,
+    imageDim: clamp(
+      source.imageDim,
+      DEFAULT_BACKGROUND_SETTINGS.imageDim,
+      IMAGE_DIM_RANGE.min,
+      IMAGE_DIM_RANGE.max,
+    ),
+    imageBlur: clamp(
+      source.imageBlur,
+      DEFAULT_BACKGROUND_SETTINGS.imageBlur,
+      IMAGE_BLUR_RANGE.min,
+      IMAGE_BLUR_RANGE.max,
+    ),
   };
 }
 
@@ -94,6 +131,6 @@ export function saveBackgroundSettings(settings: BackgroundSettings): void {
   try {
     window.localStorage.setItem(BACKGROUND_SETTINGS_STORAGE_KEY, JSON.stringify(settings));
   } catch {
-    // Хранилище недоступно — фон останется выбранным до перезагрузки
+    // Хранилище недоступно — оформление останется выбранным до перезагрузки
   }
 }

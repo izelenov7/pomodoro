@@ -1,5 +1,6 @@
-import { useUiStore } from '@/app/store/uiStore';
 import { Button } from '@/shared/ui/Button';
+import { THEMES } from '@/features/background/lib/themes';
+import { useBackgroundStore } from '@/features/background/store/backgroundStore';
 
 function SunIcon() {
   return (
@@ -38,17 +39,18 @@ function MoonIcon() {
 }
 
 export function ThemeToggle() {
-  const theme = useUiStore((state) => state.theme);
-  const toggleTheme = useUiStore((state) => state.toggleTheme);
-  const isDark = theme === 'dark';
+  const themeId = useBackgroundStore((state) => state.themeId);
+  const toggleScheme = useBackgroundStore((state) => state.toggleScheme);
+  const theme = THEMES[themeId];
+  const isDark = theme.scheme === 'dark';
 
   return (
     <Button
       variant="secondary"
       size="icon"
-      onClick={toggleTheme}
+      onClick={toggleScheme}
       aria-label={isDark ? 'Включить светлую тему' : 'Включить тёмную тему'}
-      title={isDark ? 'Светлая тема' : 'Тёмная тема'}
+      title={`Тема «${theme.label}» — переключить на ${isDark ? 'светлую' : 'тёмную'}`}
       className="rounded-2xl backdrop-blur-xl"
     >
       {isDark ? <SunIcon /> : <MoonIcon />}

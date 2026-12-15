@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { createFakeDrawingContext } from '@/test/fakeDrawingContext';
 import {
   auroraBlobCenter,
+  coverRect,
   createDust,
   drawAurora,
   drawBaseGradient,
+  drawCoverImage,
+  drawDimLayer,
   drawDust,
   drawWaves,
   dustCountForArea,
@@ -228,5 +231,33 @@ describe('волны', () => {
     expect(fake.fills).toBe(3);
     expect(fake.calls.filter((call) => call === 'closePath')).toHaveLength(3);
     expect(fake.lineToCount).toBeGreaterThan(300);
+  });
+});
+
+describe('вписывание изображения', () => {
+  it('coverRect масштабирует с накрытием и центрирует', () => {
+    expect(coverRect(100, 50, 800, 600)).toEqual({ dx: -200, dy: 0, dw: 1200, dh: 600 });
+    expect(coverRect(100, 200, 800, 600)).toEqual({ dx: 0, dy: -500, dw: 800, dh: 1600 });
+    expect(coverRect(400, 300, 800, 600)).toEqual({ dx: 0, dy: 0, dw: 800, dh: 600 });
+  });
+
+  it('drawCoverImage рисует одним вызовом по прямоугольнику cover', () => {
+    const fake = createFakeDrawingContext();
+    const drawable = {} as CanvasImageSource;
+
+    drawCoverImage(fake.ctx, { drawable, width: 100, height: 50 }, WIDTH, HEIGHT);
+
+    expect(fake.drawnImages).toEqual([{ dx: -200, dy: 0, dw: 1200, dh: 600 }]);
+  });
+
+  it('drawDimLayer затемняет одним прямоугольником и пропускает нулевое значение', () => {
+    const fake = createFakeDrawingContext();
+
+    drawDimLayer(fake.ctx, WIDTH, HEIGHT, 0);
+    expect(fake.fillRects).toBe(0);
+
+    drawDimLayer(fake.ctx, WIDTH, HEIGHT, 0.4);
+    expect(fake.fillRects).toBe(1);
+    expect(fake.calls.filter((call) => call === 'save')).toHaveLength(1);
   });
 });

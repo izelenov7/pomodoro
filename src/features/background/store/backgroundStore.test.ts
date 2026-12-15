@@ -3,7 +3,8 @@ import {
   BACKGROUND_SETTINGS_STORAGE_KEY,
   DEFAULT_BACKGROUND_SETTINGS,
 } from '../lib/backgroundSettings';
-import { BACKGROUND_PRESETS } from '../lib/presets';
+import { THEMES } from '../lib/themes';
+import { THEME_STORAGE_KEY } from '../lib/themeStorage';
 import { useBackgroundStore } from './backgroundStore';
 
 function stored(): Record<string, unknown> {
@@ -13,53 +14,76 @@ function stored(): Record<string, unknown> {
 describe('backgroundStore', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    useBackgroundStore.setState({ ...DEFAULT_BACKGROUND_SETTINGS });
+    useBackgroundStore.setState({ ...DEFAULT_BACKGROUND_SETTINGS, themeId: 'daylight' });
   });
 
-  it('выбор пресета подтягивает свойственный ему эффект и сохраняет выбор', () => {
-    useBackgroundStore.getState().setPreset('morning');
+  it('выбор темы ставит её фирменный эффект и запоминает тему схемы', () => {
+    useBackgroundStore.getState().setTheme('forest');
 
     const state = useBackgroundStore.getState();
-    expect(state.presetId).toBe('morning');
-    expect(state.effect).toBe(BACKGROUND_PRESETS.morning.effect);
-    expect(stored().presetId).toBe('morning');
+    expect(state.themeId).toBe('forest');
+    expect(state.effect).toBe(THEMES.forest.effect);
+    expect(state.lastThemeByScheme.dark).toBe('forest');
+    expect(state.lastThemeByScheme.light).toBe('daylight');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('forest');
+    expect(stored().effect).toBe(THEMES.forest.effect);
   });
 
-  it('эффект можно поменять отдельно от пресета', () => {
-    useBackgroundStore.getState().setPreset('morning');
+  it('переключатель схемы прыгает между запомненными темами', () => {
+    useBackgroundStore.getState().setTheme('forest');
+
+    useBackgroundStore.getState().toggleScheme();
+    expect(useBackgroundStore.getState().themeId).toBe('daylight');
+
+    useBackgroundStore.getState().toggleScheme();
+    expect(useBackgroundStore.getState().themeId).toBe('forest');
+  });
+
+  it('без запомненной темы схемы переключается на её тему по умолчанию', () => {
+    useBackgroundStore.setState({ lastThemeByScheme: { light: 'daylight', dark: 'night' } });
+
+    useBackgroundStore.getState().toggleScheme();
+
+    expect(useBackgroundStore.getState().themeId).toBe('night');
+  });
+
+  it('выбор изображения переключает источник фона', () => {
+    useBackgroundStore.getState().setActiveImage(3);
+
+    expect(useBackgroundStore.getState().source).toBe('image');
+    expect(useBackgroundStore.getState().activeImageId).toBe(3);
+
+    useBackgroundStore.getState().setActiveImage(null);
+    expect(useBackgroundStore.getState().activeImageId).toBeNull();
+    expect(useBackgroundStore.getState().source).toBe('image');
+
+    useBackgroundStore.getState().setSource('theme');
+    expect(useBackgroundStore.getState().source).toBe('theme');
+  });
+
+  it('эффект меняется независимо от темы', () => {
     useBackgroundStore.getState().setEffect('none');
 
-    expect(useBackgroundStore.getState().presetId).toBe('morning');
     expect(useBackgroundStore.getState().effect).toBe('none');
+    expect(useBackgroundStore.getState().themeId).toBe('daylight');
   });
 
-  it('нормализует значения ползунков', () => {
-    useBackgroundStore.getState().setOverlayOpacity(9);
-    expect(useBackgroundStore.getState().overlayOpacity).toBe(0.85);
+  it('нормализует и сохраняет значения ползунков', () => {
+    useBackgroundStore.getState().setImageDim(3);
+    useBackgroundStore.getState().setImageBlur(-2);
+    useBackgroundStore.getState().setOverlayOpacity(0.5);
 
-    useBackgroundStore.getState().setSpeed(-5);
-    expect(useBackgroundStore.getState().speed).toBe(0.25);
+    const state = useBackgroundStore.getState();
+    expect(state.imageDim).toBe(0.9);
+    expect(state.imageBlur).toBe(0);
+    expect(stored().imageDim).toBe(0.9);
+    expect(stored().overlayOpacity).toBe(0.5);
   });
 
-  it('выключает и включает анимацию', () => {
+  it('выключение анимации сохраняется', () => {
     useBackgroundStore.getState().setAnimate(false);
 
     expect(useBackgroundStore.getState().animate).toBe(false);
     expect(stored().animate).toBe(false);
-  });
-
-  it('applySchemeDefaults меняет пресет и эффект, но бережёт остальные настройки', () => {
-    useBackgroundStore.getState().setOverlayOpacity(0.6);
-    useBackgroundStore.getState().setSpeed(1.5);
-    useBackgroundStore.getState().setAnimate(false);
-
-    useBackgroundStore.getState().applySchemeDefaults('dark');
-
-    const state = useBackgroundStore.getState();
-    expect(BACKGROUND_PRESETS[state.presetId].scheme).toBe('dark');
-    expect(state.effect).toBe(BACKGROUND_PRESETS[state.presetId].effect);
-    expect(state.overlayOpacity).toBe(0.6);
-    expect(state.speed).toBe(1.5);
-    expect(state.animate).toBe(false);
   });
 });

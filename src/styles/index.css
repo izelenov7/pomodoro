@@ -1,6 +1,6 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+@custom-variant dark (&:where([data-scheme='dark'], [data-scheme='dark'] *));
 
 @theme {
   --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -27,6 +27,12 @@
   --color-accent-contrast: var(--accent-contrast);
 }
 
+/*
+ * Пять именованных тем. Токены интерфейса объявлены здесь, а палитра фона и фирменный
+ * эффект каждой темы — в features/background/lib/themes.ts. Схема (light/dark) задаётся
+ * отдельным атрибутом data-scheme, поэтому тёмные токены объявлены один раз для всех
+ * тёмных тем, а конкретная тема лишь подкрашивает поверхности и акцент.
+ */
 @layer base {
   :root {
     color-scheme: light;
@@ -47,7 +53,7 @@
     --overlay: rgba(248, 250, 252, 0.55);
   }
 
-  [data-theme='dark'] {
+  [data-scheme='dark'] {
     color-scheme: dark;
 
     --bg-from: #0b1120;
@@ -64,6 +70,57 @@
     --ring: rgba(96, 165, 250, 0.4);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.35);
     --overlay: rgba(8, 12, 22, 0.55);
+  }
+
+  [data-theme='morning'] {
+    --bg-from: #fff8f0;
+    --bg-to: #f6e7da;
+    --surface: rgba(255, 253, 250, 0.82);
+    --surface-solid: #fffdfa;
+    --surface-muted: #fdf1e6;
+    --line: #f0e0d2;
+    --ink: #2b2118;
+    --muted: #8a7565;
+    --accent: #ea8a3f;
+    --accent-strong: #d1702a;
+    --accent-contrast: #2b1a0b;
+    --ring: rgba(234, 138, 63, 0.35);
+    --shadow: 0 1px 2px rgba(74, 45, 20, 0.06), 0 12px 32px rgba(74, 45, 20, 0.08);
+    --overlay: rgba(255, 250, 245, 0.55);
+  }
+
+  [data-theme='forest'][data-scheme='dark'] {
+    --bg-from: #04120e;
+    --bg-to: #0a1f1a;
+    --surface: rgba(8, 26, 21, 0.74);
+    --surface-solid: #0a1a16;
+    --surface-muted: #071512;
+    --line: #1c352e;
+    --ink: #e2f2ea;
+    --muted: #8fb3a6;
+    --accent: #34d399;
+    --accent-strong: #6ee7b7;
+    --accent-contrast: #04120e;
+    --ring: rgba(52, 211, 153, 0.4);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 40px rgba(0, 0, 0, 0.4);
+    --overlay: rgba(3, 16, 12, 0.55);
+  }
+
+  [data-theme='sunset'][data-scheme='dark'] {
+    --bg-from: #1a0b16;
+    --bg-to: #241024;
+    --surface: rgba(38, 17, 32, 0.74);
+    --surface-solid: #22101d;
+    --surface-muted: #1a0b16;
+    --line: #3b2135;
+    --ink: #f6e6f1;
+    --muted: #bb98b1;
+    --accent: #fb7185;
+    --accent-strong: #fda4af;
+    --accent-contrast: #2a0d18;
+    --ring: rgba(251, 113, 133, 0.4);
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 40px rgba(0, 0, 0, 0.4);
+    --overlay: rgba(20, 7, 17, 0.55);
   }
 
   *,
@@ -87,18 +144,7 @@
     font-family: var(--font-sans);
     color: var(--ink);
     background-color: var(--bg-from);
-    background-image:
-      radial-gradient(
-        55rem 38rem at 12% -12%,
-        color-mix(in oklab, var(--accent) 14%, transparent),
-        transparent 62%
-      ),
-      radial-gradient(
-        46rem 32rem at 108% 6%,
-        color-mix(in oklab, var(--color-phase-focus) 11%, transparent),
-        transparent 58%
-      ),
-      linear-gradient(160deg, var(--bg-from), var(--bg-to));
+    background-image: linear-gradient(160deg, var(--bg-from), var(--bg-to));
     background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;

@@ -3,6 +3,8 @@ import {
   createDust,
   drawAurora,
   drawBaseGradient,
+  drawCoverImage,
+  drawDimLayer,
   drawDust,
   drawWaves,
   dustCountForArea,
@@ -12,8 +14,10 @@ import {
   type Pointer,
 } from '../lib/effects';
 import { GRAIN_DATA_URI, GRAIN_OPACITY } from '../lib/grain';
-import { BACKGROUND_PRESETS } from '../lib/presets';
+import { decodeImage, type DecodedImage } from '../lib/imageDecode';
+import { getImageBlob } from '../lib/imageStorage';
 import { createRandom } from '../lib/random';
+import { THEMES } from '../lib/themes';
 import { useBackgroundStore } from '../store/backgroundStore';
 
 const SEED = 20261214;
@@ -22,17 +26,32 @@ const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
 export function BackgroundCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const presetId = useBackgroundStore((state) => state.presetId);
+  const themeId = useBackgroundStore((state) => state.themeId);
+  const source = useBackgroundStore((state) => state.source);
+  const activeImageId = useBackgroundStore((state) => state.activeImageId);
   const effect = useBackgroundStore((state) => state.effect);
   const animate = useBackgroundStore((state) => state.animate);
   const speed = useBackgroundStore((state) => state.speed);
   const overlayOpacity = useBackgroundStore((state) => state.overlayOpacity);
-  const preset = BACKGROUND_PRESETS[presetId];
+  const imageDim = useBackgroundStore((state) => state.imageDim);
+  const imageBlur = useBackgroundStore((state) => state.imageBlur);
+  const theme = THEMES[themeId];
+
   const speedRef = useRef(speed);
+  const dimRef = useRef(imageDim);
+  const redrawRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     speedRef.current = speed;
   }, [speed]);
+
+  useEffect(() => {
+    dimRef.current = imageDim;
+
+    if (!animate) {
+      redrawRef.current?.();
+    }
+  }, [imageDim, animate]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -50,6 +69,8 @@ export function BackgroundCanvas() {
 
     const reducedMotion = window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
     const pointer: Pointer = { x: 0, y: 0, active: false };
+    let cancelled = false;
+    let image: DecodedImage | null = null;
     let particles: DustParticle[] = [];
     let width = 1;
     let height = 1;
@@ -71,18 +92,23 @@ export function BackgroundCanvas() {
     const render = (dt: number): void => {
       time += dt * speedRef.current;
 
-      drawBaseGradient(ctx, width, height, preset.gradient);
+      if (image) {
+        drawCoverImage(ctx, image, width, height);
+        drawDimLayer(ctx, width, height, dimRef.current);
+      } else {
+        drawBaseGradient(ctx, width, height, theme.gradient);
+      }
 
       if (effect === 'aurora') {
-        drawAurora(ctx, { time, width, height }, preset.accents);
+        drawAurora(ctx, { time, width, height }, theme.accents);
       } else if (effect === 'dust') {
         stepDust(particles, dt * speedRef.current, width, height, pointer, 1);
 
-        preset.accents.forEach((color, index) => {
-          drawDust(ctx, particles, color, index, preset.accents.length);
+        theme.accents.forEach((color, index) => {
+          drawDust(ctx, particles, color, index, theme.accents.length);
         });
       } else if (effect === 'waves') {
-        drawWaves(ctx, { time, width, height }, preset.accents);
+        drawWaves(ctx, { time, width, height }, theme.accents);
       }
     };
 
@@ -129,33 +155,72 @@ export function BackgroundCanvas() {
       }
     };
 
-    resize();
-    render(0);
+    const boot = async (): Promise<void> => {
+      resize();
+
+      if (source === 'image' && activeImageId !== null) {
+        const blob = await getImageBlob(activeImageId).catch(() => undefined);
+
+        if (cancelled) {
+          return;
+        }
+
+        if (blob) {
+          image = await decodeImage(blob);
+        }
+
+        if (cancelled) {
+          image?.close();
+          image = null;
+
+          return;
+        }
+      }
+
+      if (cancelled) {
+        return;
+      }
+
+      redrawRef.current = () => render(0);
+      render(0);
+
+      if (animate && !reducedMotion) {
+        start();
+      }
+    };
 
     window.addEventListener('resize', resize);
     window.addEventListener('pointermove', onPointerMove);
     document.addEventListener('pointerleave', onPointerLeave);
     document.addEventListener('visibilitychange', onVisibilityChange);
 
-    if (animate && !reducedMotion) {
-      start();
-    }
+    void boot();
 
     return () => {
+      cancelled = true;
       stop();
+      image?.close();
+      image = null;
+      redrawRef.current = null;
       window.removeEventListener('resize', resize);
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerleave', onPointerLeave);
       document.removeEventListener('visibilitychange', onVisibilityChange);
     };
-  }, [animate, effect, preset]);
+  }, [theme, source, activeImageId, effect, animate]);
+
+  const blurred = source === 'image' && imageBlur > 0;
 
   return (
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <canvas ref={canvasRef} className="h-full w-full" />
+      <canvas
+        ref={canvasRef}
+        className="h-full w-full transition-[filter] duration-300"
+        style={blurred ? { filter: `blur(${imageBlur}px)`, transform: 'scale(1.05)' } : undefined}
+      />
       <div
         className="absolute inset-0 transition-[background-color,opacity] duration-700"
-        style={{ backgroundColor: preset.overlay, opacity: overlayOpacity }}
+        style={{ backgroundColor: theme.overlay, opacity: overlayOpacity }}
       />
       <div
         className="absolute inset-0"

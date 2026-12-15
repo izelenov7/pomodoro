@@ -15,19 +15,36 @@
     />
     <script>
       (function () {
+        var themes = {
+          daylight: { scheme: 'light', meta: '#f8fafc' },
+          morning: { scheme: 'light', meta: '#fff8f0' },
+          night: { scheme: 'dark', meta: '#0b1120' },
+          forest: { scheme: 'dark', meta: '#071a15' },
+          sunset: { scheme: 'dark', meta: '#1a0b16' },
+        };
+        var legacy = { light: 'daylight', dark: 'night' };
+        var root = document.documentElement;
+
+        function apply(theme) {
+          root.setAttribute('data-theme', theme);
+          root.setAttribute('data-scheme', themes[theme].scheme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', themes[theme].meta);
+        }
+
         try {
           var stored = localStorage.getItem('pomodoro:theme');
-          var theme =
-            stored === 'light' || stored === 'dark'
-              ? stored
-              : window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
-          document.documentElement.setAttribute('data-theme', theme);
-          var meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', theme === 'dark' ? '#0b1120' : '#f8fafc');
+          var theme = themes[stored] ? stored : legacy[stored];
+
+          if (!theme) {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'night'
+              : 'daylight';
+          }
+
+          apply(theme);
         } catch (error) {
-          document.documentElement.setAttribute('data-theme', 'light');
+          apply('daylight');
         }
       })();
     </script>

@@ -2,13 +2,18 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import App from './App';
-import { THEME_STORAGE_KEY, useUiStore } from '@/app/store/uiStore';
+import { useUiStore } from '@/app/store/uiStore';
+import { DEFAULT_BACKGROUND_SETTINGS } from '@/features/background/lib/backgroundSettings';
+import { THEME_STORAGE_KEY } from '@/features/background/lib/themeStorage';
+import { useBackgroundStore } from '@/features/background/store/backgroundStore';
 
 describe('App', () => {
   beforeEach(() => {
     window.localStorage.clear();
-    document.documentElement.dataset.theme = 'light';
-    useUiStore.setState({ view: 'timer', theme: 'light' });
+    document.documentElement.dataset.theme = 'daylight';
+    document.documentElement.dataset.scheme = 'light';
+    useUiStore.setState({ view: 'timer' });
+    useBackgroundStore.setState({ ...DEFAULT_BACKGROUND_SETTINGS, themeId: 'daylight' });
   });
 
   it('показывает заголовок и раздел «Таймер» по умолчанию', () => {
@@ -31,14 +36,28 @@ describe('App', () => {
     expect(screen.getByText(/Список дел на день/)).toBeTruthy();
   });
 
-  it('переключает тему, обновляет data-theme и сохраняет выбор', async () => {
+  it('переключает тему на тёмную схему и сохраняет выбор', async () => {
     const user = userEvent.setup();
     render(<App />);
 
     await user.click(screen.getByRole('button', { name: 'Включить тёмную тему' }));
 
-    expect(useUiStore.getState().theme).toBe('dark');
-    expect(document.documentElement.dataset.theme).toBe('dark');
-    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
+    const state = useBackgroundStore.getState();
+    expect(state.themeId).toBe('night');
+    expect(state.lastThemeByScheme.dark).toBe('night');
+    expect(document.documentElement.dataset.theme).toBe('night');
+    expect(document.documentElement.dataset.scheme).toBe('dark');
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('night');
+  });
+
+  it('повторное нажатие возвращает светлую тему', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByRole('button', { name: 'Включить тёмную тему' }));
+    await user.click(screen.getByRole('button', { name: 'Включить светлую тему' }));
+
+    expect(useBackgroundStore.getState().themeId).toBe('daylight');
+    expect(document.documentElement.dataset.scheme).toBe('light');
   });
 });

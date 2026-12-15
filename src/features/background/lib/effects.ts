@@ -14,6 +14,7 @@ export interface DrawingContext {
   lineTo(x: number, y: number): void;
   arc(x: number, y: number, radius: number, start: number, end: number): void;
   fill(): void;
+  drawImage(image: CanvasImageSource, dx: number, dy: number, dw: number, dh: number): void;
   setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void;
   createLinearGradient(x0: number, y0: number, x1: number, y1: number): GradientStops;
   createRadialGradient(
@@ -280,5 +281,57 @@ export function drawWaves(
     ctx.fill();
   });
 
+  ctx.restore();
+}
+
+export interface DrawableImage {
+  drawable: CanvasImageSource;
+  width: number;
+  height: number;
+}
+
+/** Прямоугольник для вписывания изображения «с накрытием» (cover) с центрированием */
+export function coverRect(
+  sourceWidth: number,
+  sourceHeight: number,
+  width: number,
+  height: number,
+): { dx: number; dy: number; dw: number; dh: number } {
+  const scale = Math.max(width / sourceWidth, height / sourceHeight);
+  const dw = sourceWidth * scale;
+  const dh = sourceHeight * scale;
+
+  return { dx: (width - dw) / 2, dy: (height - dh) / 2, dw, dh };
+}
+
+export function drawCoverImage(
+  ctx: DrawingContext,
+  image: DrawableImage,
+  width: number,
+  height: number,
+): void {
+  const { dx, dy, dw, dh } = coverRect(image.width, image.height, width, height);
+
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.drawImage(image.drawable, dx, dy, dw, dh);
+}
+
+/** Затемнение поверх изображения — первый слой читаемости, до оверлея темы */
+export function drawDimLayer(
+  ctx: DrawingContext,
+  width: number,
+  height: number,
+  amount: number,
+): void {
+  if (amount <= 0) {
+    return;
+  }
+
+  ctx.save();
+  ctx.globalAlpha = 1;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = hexToRgba('#000000', Math.min(1, amount));
+  ctx.fillRect(0, 0, width, height);
   ctx.restore();
 }

@@ -25,6 +25,19 @@ if (typeof HTMLCanvasElement !== 'undefined') {
     null) as unknown as HTMLCanvasElement['getContext'];
 }
 
+if (typeof globalThis.createImageBitmap !== 'function') {
+  // Дешифровка изображений нужна фону и проверке размеров при загрузке; jsdom её не умеет
+  Object.defineProperty(globalThis, 'createImageBitmap', {
+    configurable: true,
+    writable: true,
+    value: async (): Promise<{ width: number; height: number; close: () => void }> => ({
+      width: 800,
+      height: 600,
+      close: () => {},
+    }),
+  });
+}
+
 afterEach(() => {
   cleanup();
 });

@@ -17,6 +17,7 @@ export interface FakeDrawingContext {
   gradients: RecordedGradient[];
   arcs: RecordedArc[];
   transforms: number[][];
+  drawnImages: Array<{ dx: number; dy: number; dw: number; dh: number }>;
   fillRects: number;
   fills: number;
   lineToCount: number;
@@ -33,6 +34,7 @@ export function createFakeDrawingContext(): FakeDrawingContext {
     gradients: [],
     arcs: [],
     transforms: [],
+    drawnImages: [],
     fillRects: 0,
     fills: 0,
     lineToCount: 0,
@@ -73,6 +75,10 @@ export function createFakeDrawingContext(): FakeDrawingContext {
     fill: () => {
       fake.calls.push('fill');
       fake.fills += 1;
+    },
+    drawImage: (_image, dx, dy, dw, dh) => {
+      fake.calls.push('drawImage');
+      fake.drawnImages.push({ dx, dy, dw, dh });
     },
     setTransform: (...values: number[]) => {
       fake.calls.push('setTransform');

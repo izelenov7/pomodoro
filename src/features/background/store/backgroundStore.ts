@@ -3,27 +3,40 @@ import {
   loadBackgroundSettings,
   normalizeBackgroundSettings,
   saveBackgroundSettings,
-  defaultSettingsForScheme,
   type BackgroundSettings,
+  type BackgroundSource,
 } from '../lib/backgroundSettings';
 import {
-  BACKGROUND_PRESETS,
+  DEFAULT_THEME_BY_SCHEME,
+  isThemeId,
+  THEMES,
   type BackgroundEffect,
-  type BackgroundPresetId,
   type ColorScheme,
-} from '../lib/presets';
+  type ThemeId,
+} from '../lib/themes';
+import { loadThemeId, saveThemeId } from '../lib/themeStorage';
 
 export interface BackgroundStore extends BackgroundSettings {
-  setPreset: (presetId: BackgroundPresetId) => void;
+  themeId: ThemeId;
+  setTheme: (themeId: ThemeId) => void;
+  /** Переключатель в шапке: светлая схема <-> тёмная, каждая помнит свою последнюю тему */
+  toggleScheme: () => void;
+  setSource: (source: BackgroundSource) => void;
+  setActiveImage: (imageId: number | null) => void;
   setEffect: (effect: BackgroundEffect) => void;
   setOverlayOpacity: (value: number) => void;
   setSpeed: (value: number) => void;
   setAnimate: (value: boolean) => void;
-  /** Подбирает пресет и эффект под схему темы, остальные настройки не трогает */
-  applySchemeDefaults: (scheme: ColorScheme) => void;
+  setImageDim: (value: number) => void;
+  setImageBlur: (value: number) => void;
 }
 
 const initialSettings = loadBackgroundSettings();
+const initialTheme = loadThemeId();
+
+function otherScheme(scheme: ColorScheme): ColorScheme {
+  return scheme === 'dark' ? 'light' : 'dark';
+}
 
 export const useBackgroundStore = create<BackgroundStore>((set, get) => {
   const update = (patch: Partial<BackgroundSettings>): void => {
@@ -35,16 +48,32 @@ export const useBackgroundStore = create<BackgroundStore>((set, get) => {
 
   return {
     ...initialSettings,
-    // Выбор пресета меняет и эффект на свойственный ему: так палитра и движение остаются согласованными
-    setPreset: (presetId) => update({ presetId, effect: BACKGROUND_PRESETS[presetId].effect }),
+    themeId: initialTheme,
+    setTheme: (themeId) => {
+      const theme = THEMES[themeId];
+
+      saveThemeId(themeId);
+      update({
+        // Эффект возвращаем к фирменному для темы: палитра и движение должны оставаться согласованными
+        effect: theme.effect,
+        lastThemeByScheme: { ...get().lastThemeByScheme, [theme.scheme]: themeId },
+      });
+      set({ themeId });
+    },
+    toggleScheme: () => {
+      const target = otherScheme(THEMES[get().themeId].scheme);
+      const remembered = get().lastThemeByScheme[target];
+
+      get().setTheme(isThemeId(remembered) ? remembered : DEFAULT_THEME_BY_SCHEME[target]);
+    },
+    setSource: (source) => update({ source }),
+    setActiveImage: (activeImageId) =>
+      update(activeImageId === null ? { activeImageId } : { activeImageId, source: 'image' }),
     setEffect: (effect) => update({ effect }),
     setOverlayOpacity: (overlayOpacity) => update({ overlayOpacity }),
     setSpeed: (speed) => update({ speed }),
     setAnimate: (animate) => update({ animate }),
-    applySchemeDefaults: (scheme) => {
-      const defaults = defaultSettingsForScheme(scheme);
-
-      update({ presetId: defaults.presetId, effect: defaults.effect });
-    },
+    setImageDim: (imageDim) => update({ imageDim }),
+    setImageBlur: (imageBlur) => update({ imageBlur }),
   };
 });
