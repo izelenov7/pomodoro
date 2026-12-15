@@ -10,17 +10,40 @@ export interface BackgroundImageRecord {
   createdAt: number;
 }
 
+export interface TaskRecord {
+  id?: number;
+  title: string;
+  done: boolean;
+  /** День в формате YYYY-MM-DD, к которому относится задача */
+  day: string;
+  /** Порядок внутри дня */
+  order: number;
+  createdAt: number;
+  completedAt: number | null;
+  /** Сколько фокусов завершено, пока задача была активной */
+  focusCount: number;
+}
+
 /**
- * IndexedDB нужен для пользовательских изображений: blob в localStorage не помещается.
- * Настройки намеренно остались в localStorage — они мелкие и читаются синхронно до первого кадра.
+ * IndexedDB нужен для данных, которые не помещаются в localStorage (изображения) и для коллекций
+ * (задачи, дальше заметки). Настройки намеренно остались в localStorage: они мелкие и читаются
+ * синхронно до первого кадра. Активная задача хранится там же указателем `pomodoro:active-task`:
+ * булевы значения в IndexedDB не индексируются.
  */
 class PomodoroDatabase extends Dexie {
   images!: Table<BackgroundImageRecord, number>;
+  tasks!: Table<TaskRecord, number>;
 
   constructor() {
     super('pomodoro');
+
     this.version(1).stores({
       images: '++id, createdAt',
+    });
+
+    this.version(2).stores({
+      images: '++id, createdAt',
+      tasks: '++id, day, [day+order], createdAt',
     });
   }
 }

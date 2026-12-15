@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -6,9 +7,11 @@ import { useUiStore } from '@/app/store/uiStore';
 import { DEFAULT_BACKGROUND_SETTINGS } from '@/features/background/lib/backgroundSettings';
 import { THEME_STORAGE_KEY } from '@/features/background/lib/themeStorage';
 import { useBackgroundStore } from '@/features/background/store/backgroundStore';
+import { db } from '@/shared/db/database';
 
 describe('App', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
+    await db.tasks.clear();
     window.localStorage.clear();
     document.documentElement.dataset.theme = 'daylight';
     document.documentElement.dataset.scheme = 'light';
@@ -33,7 +36,7 @@ describe('App', () => {
     expect(useUiStore.getState().view).toBe('tasks');
     expect(screen.getByRole('tab', { name: 'Задачи' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tabpanel').id).toBe('panel-tasks');
-    expect(screen.getByText(/Список дел на день/)).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Задачи' })).toBeTruthy();
   });
 
   it('переключает тему на тёмную схему и сохраняет выбор', async () => {
