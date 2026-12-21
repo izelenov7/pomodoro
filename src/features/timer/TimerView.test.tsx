@@ -2,8 +2,15 @@ import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TimerView } from './TimerView';
+import { useTimerTicker } from './hooks/useTimerTicker';
 import { DEFAULT_TIMER_SETTINGS } from './lib/timerEngine';
 import { useTimerStore } from './store/timerStore';
+
+function TickerHarness() {
+  useTimerTicker(250);
+
+  return null;
+}
 
 /**
  * Фейковые таймеры здесь не используются: у Motion есть бесконечная пульсация индикатора фазы,
@@ -56,6 +63,36 @@ describe('TimerView', () => {
     expect(screen.getByText(/всего фокусов: 1/)).toBeTruthy();
     expect(useTimerStore.getState().completedFocusTotal).toBe(1);
   });
+
+  it('через реальный тикер: фокус истекает сам, счётчик и точка цикла обновляются', async () => {
+    render(
+      <>
+        <TickerHarness />
+        <TimerView />
+      </>,
+    );
+
+    act(() => {
+      useTimerStore.getState().updateSettings({
+        focusMinutes: 0.05, // 3 секунды — минимальная допустимая длительность
+        shortBreakMinutes: 0.05,
+        longBreakMinutes: 0.15,
+        cyclesUntilLongBreak: 2,
+        autoStartNextPhase: true,
+      });
+      useTimerStore.getState().start();
+    });
+
+    // Реальные таймеры, а не фейковые: Motion с фейковыми замерзает и ломает соседние тесты (§6.4)
+    expect(await screen.findByText(/всего фокусов: 1/, undefined, { timeout: 6000 })).toBeTruthy();
+    expect(screen.getByText(/Цикл 1 из 2/)).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Завершено 1 из 2 фокусов цикла' })).toBeTruthy();
+
+    const state = useTimerStore.getState();
+    expect(state.phase).toBe('shortBreak');
+    expect(state.completedFocusCycles).toBe(1);
+    expect(state.completedFocusTotal).toBe(1);
+  }, 10_000);
 
   it('кнопка Пропустить переводит в короткий перерыв без засчёта цикла', async () => {
     const user = userEvent.setup();
