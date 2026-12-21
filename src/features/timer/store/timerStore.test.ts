@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TIMER_SETTINGS_STORAGE_KEY } from '../lib/settingsStorage';
+import { TIMER_STATE_STORAGE_KEY } from '../lib/stateStorage';
 import { DEFAULT_TIMER_SETTINGS, type TimerEvent } from '../lib/timerEngine';
 import { onTimerEvent } from '../lib/timerEvents';
 import { useTimerStore } from './timerStore';
@@ -148,5 +149,76 @@ describe('timerStore', () => {
     expect(state.settings.focusMinutes).toBe(50);
     expect(state.settings.cyclesUntilLongBreak).toBe(3);
     expect(state.remainingMs).toBe(50 * MIN);
+  });
+
+  it('сохраняет состояние в localStorage при действиях', () => {
+    useTimerStore.getState().start();
+
+    const saved = JSON.parse(window.localStorage.getItem(TIMER_STATE_STORAGE_KEY) ?? '{}');
+
+    expect(saved.status).toBe('running');
+    expect(saved.endsAt).toBe(t0 + 25 * MIN);
+    expect(saved.nowMs).toBeUndefined();
+  });
+
+  it('при инициализации восстанавливает идущий таймер из localStorage', async () => {
+    window.localStorage.setItem(
+      TIMER_STATE_STORAGE_KEY,
+      JSON.stringify({
+        status: 'running',
+        phase: 'focus',
+        endsAt: t0 + 10 * MIN,
+        remainingMs: null,
+        completedFocusCycles: 1,
+        completedFocusTotal: 5,
+      }),
+    );
+
+    vi.resetModules();
+    const fresh = await import('./timerStore');
+    const state = fresh.useTimerStore.getState();
+
+    expect(state.status).toBe('running');
+    expect(state.endsAt).toBe(t0 + 10 * MIN);
+    expect(state.remainingMs).toBe(10 * MIN);
+    expect(state.completedFocusCycles).toBe(1);
+    expect(state.completedFocusTotal).toBe(5);
+  });
+
+  it('восстановленное состояние в покое пересчитывается под актуальные настройки', async () => {
+    window.localStorage.setItem(
+      TIMER_SETTINGS_STORAGE_KEY,
+      JSON.stringify({ ...DEFAULT_TIMER_SETTINGS, focusMinutes: 50 }),
+    );
+    window.localStorage.setItem(
+      TIMER_STATE_STORAGE_KEY,
+      JSON.stringify({
+        status: 'idle',
+        phase: 'focus',
+        endsAt: null,
+        remainingMs: 10 * MIN,
+        completedFocusCycles: 0,
+        completedFocusTotal: 2,
+      }),
+    );
+
+    vi.resetModules();
+    const fresh = await import('./timerStore');
+    const state = fresh.useTimerStore.getState();
+
+    expect(state.remainingMs).toBe(50 * MIN);
+    expect(state.completedFocusTotal).toBe(2);
+  });
+
+  it('битое сохранённое состояние игнорируется — старт с чистого листа', async () => {
+    window.localStorage.setItem(TIMER_STATE_STORAGE_KEY, '{"status":"broken"}');
+
+    vi.resetModules();
+    const fresh = await import('./timerStore');
+    const state = fresh.useTimerStore.getState();
+
+    expect(state.status).toBe('idle');
+    expect(state.phase).toBe('focus');
+    expect(state.completedFocusTotal).toBe(0);
   });
 });

@@ -17,6 +17,7 @@ import {
   normalizeTimerSettings,
   saveTimerSettings,
 } from '../lib/settingsStorage';
+import { loadTimerState, saveTimerState } from '../lib/stateStorage';
 
 type Transition = (state: TimerState, settings: TimerSettings, now: number) => TimerTransition;
 
@@ -44,6 +45,13 @@ function pickTimerState(state: TimerState): TimerState {
 }
 
 const initialSettings = loadTimerSettings();
+const bootNow = Date.now();
+// Восстановленное состояние сразу прогоняем через applySettings: остатки фаз в покое должны
+// соответствовать актуальным настройкам, а не тем, что действовали до перезагрузки
+const restoredState = loadTimerState(initialSettings, bootNow);
+const initialTimerState = restoredState
+  ? applySettings(restoredState, initialSettings)
+  : createInitialTimerState(initialSettings, bootNow);
 
 export const useTimerStore = create<TimerStore>((set, get) => {
   const transition = (fn: Transition, now: number = Date.now()): void => {
@@ -51,11 +59,12 @@ export const useTimerStore = create<TimerStore>((set, get) => {
     const result = fn(current, current.settings, now);
 
     set(pickTimerState(result.state));
+    saveTimerState(result.state);
     emitTimerEvents(result.events);
   };
 
   return {
-    ...createInitialTimerState(initialSettings, Date.now()),
+    ...initialTimerState,
     settings: initialSettings,
     start: () => transition(startState),
     pause: () => transition(pauseState),
@@ -65,9 +74,11 @@ export const useTimerStore = create<TimerStore>((set, get) => {
     tick: (now) => transition(tickState, now),
     updateSettings: (patch) => {
       const settings = normalizeTimerSettings({ ...get().settings, ...patch });
+      const next = { ...applySettings(get(), settings), settings };
 
       saveTimerSettings(settings);
-      set((state) => ({ ...applySettings(state, settings), settings }));
+      set(next);
+      saveTimerState(next);
     },
   };
 });
