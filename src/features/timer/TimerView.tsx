@@ -2,6 +2,7 @@ import { motion } from 'motion/react';
 import { ActiveTaskLine } from '@/features/tasks/components/ActiveTaskLine';
 import { useDebugMode } from '@/shared/hooks/useDebugMode';
 import { CycleDots } from './components/CycleDots';
+import { CurrentClock } from './components/CurrentClock';
 import { PhaseBadge } from './components/PhaseBadge';
 import { TimerControls } from './components/TimerControls';
 import { TimerDebugPanel } from './components/TimerDebugPanel';
@@ -28,8 +29,12 @@ export function TimerView() {
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
-      className="flex flex-col items-center gap-7 py-2"
+      className="relative flex w-full flex-col items-center gap-7 py-2"
     >
+      <div className="absolute top-0 right-0">
+        <CurrentClock />
+      </div>
+
       <PhaseBadge phase={phase} status={status} />
 
       <TimerRing phase={phase} status={status} remainingMs={remainingMs} totalMs={totalMs} />

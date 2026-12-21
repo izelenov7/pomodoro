@@ -36,6 +36,12 @@ describe('TimerView', () => {
     expect(screen.getByRole('img', { name: 'Осталось 25:00 из 25:00' })).toBeTruthy();
   });
 
+  it('показывает цифровые часы текущего времени', () => {
+    render(<TimerView />);
+
+    expect(screen.getByTestId('current-clock').textContent).toMatch(/^\d{2}:\d{2}:\d{2}$/);
+  });
+
   it('кнопка Старт запускает отсчёт и становится Паузой', async () => {
     const user = userEvent.setup();
     render(<TimerView />);
