@@ -26,6 +26,7 @@
   --color-accent: var(--accent);
   --color-accent-strong: var(--accent-strong);
   --color-accent-contrast: var(--accent-contrast);
+  --color-danger: var(--danger);
 }
 
 /*
@@ -45,10 +46,12 @@
     --surface-muted: #f1f5f9;
     --line: #e2e8f0;
     --ink: #0f172a;
-    --muted: #64748b;
+    /* #5d6b7d, а не slate-500: на приглушённых поверхностях держит контраст AA для мелкого текста */
+    --muted: #5d6b7d;
     --accent: #2563eb;
     --accent-strong: #1d4ed8;
     --accent-contrast: #ffffff;
+    --danger: #be123c;
     --ring: rgba(37, 99, 235, 0.35);
     --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 32px rgba(15, 23, 42, 0.07);
     --overlay: rgba(248, 250, 252, 0.55);
@@ -68,6 +71,7 @@
     --accent: #60a5fa;
     --accent-strong: #93c5fd;
     --accent-contrast: #0b1120;
+    --danger: #fb7185;
     --ring: rgba(96, 165, 250, 0.4);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.35);
     --overlay: rgba(8, 12, 22, 0.55);
@@ -81,7 +85,8 @@
     --surface-muted: #fdf1e6;
     --line: #f0e0d2;
     --ink: #2b2118;
-    --muted: #8a7565;
+    /* Приглушённый тон «Утра» затемнён ради контраста AA на кремовых поверхностях */
+    --muted: #77644f;
     --accent: #ea8a3f;
     --accent-strong: #d1702a;
     --accent-contrast: #2b1a0b;

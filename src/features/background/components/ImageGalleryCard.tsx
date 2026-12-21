@@ -179,7 +179,7 @@ export function ImageGalleryCard() {
           <button
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="font-medium text-accent underline underline-offset-2"
+            className="rounded-lg font-medium text-accent underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
           >
             выберите файл
           </button>
@@ -190,7 +190,7 @@ export function ImageGalleryCard() {
       {error ? (
         <p
           role="alert"
-          className="rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs text-phase-focus"
+          className="rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs text-danger"
         >
           {error}
         </p>

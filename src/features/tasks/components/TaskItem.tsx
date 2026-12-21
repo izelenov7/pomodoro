@@ -162,7 +162,7 @@ export function TaskRow({ task, index, total, readOnly = false, dragHandle }: Ta
             aria-label="Переместить выше"
             disabled={index === 0}
             onClick={() => void moveByOffset(id, -1)}
-            className="rounded-lg p-1.5 text-muted transition-colors hover:text-ink disabled:opacity-30"
+            className="rounded-lg p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-30"
           >
             <ChevronIcon direction="up" />
           </button>
@@ -171,7 +171,7 @@ export function TaskRow({ task, index, total, readOnly = false, dragHandle }: Ta
             aria-label="Переместить ниже"
             disabled={index === total - 1}
             onClick={() => void moveByOffset(id, 1)}
-            className="rounded-lg p-1.5 text-muted transition-colors hover:text-ink disabled:opacity-30"
+            className="rounded-lg p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-30"
           >
             <ChevronIcon direction="down" />
           </button>
@@ -221,7 +221,7 @@ export function TaskItem({ task, index, total }: TaskItemProps) {
             type="button"
             aria-label="Перетащить задачу"
             onPointerDown={(event) => controls.start(event)}
-            className="mt-0.5 cursor-grab text-muted transition-colors hover:text-ink active:cursor-grabbing"
+            className="mt-0.5 cursor-grab rounded-lg text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:cursor-grabbing"
           >
             <GripIcon />
           </button>

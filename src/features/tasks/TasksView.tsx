@@ -60,7 +60,7 @@ export function TasksView() {
         {error ? (
           <p
             role="alert"
-            className="rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs text-phase-focus"
+            className="rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs text-danger"
           >
             {error}
           </p>

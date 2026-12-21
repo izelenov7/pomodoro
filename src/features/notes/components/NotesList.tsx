@@ -51,7 +51,7 @@ function NoteListItem({ note, selected, onSelect, onRemove }: NoteListItemProps)
           onClick={() => onRemove(id)}
           className={cn(
             'shrink-0 rounded-lg px-2 py-1 text-xs text-muted transition-all duration-200',
-            'hover:text-phase-focus focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100',
+            'hover:text-phase-focus focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] md:opacity-0 md:group-hover:opacity-100',
           )}
         >
           Удалить

@@ -83,7 +83,7 @@ export function HistoryPanel() {
               <button
                 type="button"
                 onClick={() => void openDay(summary.day)}
-                className="flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-surface-muted px-3 py-2.5 text-left transition-colors duration-200 hover:border-accent"
+                className="flex w-full items-center justify-between gap-3 rounded-xl border border-line bg-surface-muted px-3 py-2.5 text-left transition-colors duration-200 hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
               >
                 <span className="flex flex-col">
                   <span className="text-sm text-ink">{formatDayLabel(summary.day, today)}</span>
