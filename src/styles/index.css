@@ -55,6 +55,9 @@
     --ring: rgba(37, 99, 235, 0.35);
     --shadow: 0 1px 2px rgba(15, 23, 42, 0.05), 0 12px 32px rgba(15, 23, 42, 0.07);
     --overlay: rgba(248, 250, 252, 0.55);
+    /* Сегмент-контролы (вкладки): hover-подсветка и приподнятая активная пилюля */
+    --seg-hover: rgba(15, 23, 42, 0.06);
+    --seg-active: #ffffff;
   }
 
   [data-scheme='dark'] {
@@ -75,6 +78,9 @@
     --ring: rgba(96, 165, 250, 0.4);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px rgba(0, 0, 0, 0.35);
     --overlay: rgba(8, 12, 22, 0.55);
+    /* В тёмных схемах тень не читается: объём активной пилюле даёт более светлый фон и кольцо */
+    --seg-hover: rgba(255, 255, 255, 0.07);
+    --seg-active: #1d293c;
   }
 
   [data-theme='morning'] {
@@ -93,6 +99,8 @@
     --ring: rgba(234, 138, 63, 0.35);
     --shadow: 0 1px 2px rgba(74, 45, 20, 0.06), 0 12px 32px rgba(74, 45, 20, 0.08);
     --overlay: rgba(255, 250, 245, 0.55);
+    --seg-hover: rgba(43, 33, 24, 0.06);
+    --seg-active: #fffdfa;
   }
 
   [data-theme='forest'][data-scheme='dark'] {
@@ -110,6 +118,8 @@
     --ring: rgba(52, 211, 153, 0.4);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 40px rgba(0, 0, 0, 0.4);
     --overlay: rgba(3, 16, 12, 0.55);
+    --seg-hover: rgba(255, 255, 255, 0.07);
+    --seg-active: #10241d;
   }
 
   [data-theme='sunset'][data-scheme='dark'] {
@@ -127,6 +137,8 @@
     --ring: rgba(251, 113, 133, 0.4);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 16px 40px rgba(0, 0, 0, 0.4);
     --overlay: rgba(20, 7, 17, 0.55);
+    --seg-hover: rgba(255, 255, 255, 0.07);
+    --seg-active: #2a1424;
   }
 
   *,
