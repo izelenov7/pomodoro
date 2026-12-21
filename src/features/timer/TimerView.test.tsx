@@ -39,7 +39,7 @@ describe('TimerView', () => {
   it('показывает цифровые часы текущего времени', () => {
     render(<TimerView />);
 
-    expect(screen.getByTestId('current-clock').textContent).toMatch(/^\d{2}:\d{2}:\d{2}$/);
+    expect(screen.getByTestId('current-clock').textContent).toMatch(/\d{2}:\d{2}:\d{2}/);
   });
 
   it('кнопка Старт запускает отсчёт и становится Паузой', async () => {

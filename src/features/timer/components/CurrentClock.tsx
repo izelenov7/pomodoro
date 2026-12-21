@@ -1,10 +1,18 @@
 import { useEffect, useState } from 'react';
 
+const WEEKDAY_FORMAT = new Intl.DateTimeFormat('ru-RU', { weekday: 'long' });
+
+function formatWeekday(date: Date): string {
+  const raw = WEEKDAY_FORMAT.format(date);
+
+  return raw.charAt(0).toUpperCase() + raw.slice(1);
+}
+
 /**
- * Цифровые часы текущего системного времени. Живут на собственном интервале в секунду,
- * а не на тикере таймера: часы идут и когда таймер в покое. Секунды приглушены тоном,
- * чтобы взгляд цеплялся за минуты; для скринридеров часы дублировать не нужно —
- * системное время доступно вне приложения.
+ * Цифровые часы текущего системного времени с днём недели под ними. Живут на собственном
+ * интервале в секунду, а не на тикере таймера: часы идут и когда таймер в покое. Секунды
+ * приглушены тоном, чтобы взгляд цеплялся за минуты; для скринридеров дублировать системное
+ * время не нужно.
  */
 export function CurrentClock() {
   const [now, setNow] = useState(() => new Date());
@@ -23,10 +31,13 @@ export function CurrentClock() {
     <div
       aria-hidden="true"
       data-testid="current-clock"
-      className="rounded-lg border border-line bg-surface px-2 py-1 font-mono text-xs tabular-nums text-ink shadow-[var(--shadow)] backdrop-blur-xl"
+      className="flex flex-col items-center gap-1"
     >
-      {hh}:{mm}
-      <span className="text-muted">:{ss}</span>
+      <span className="font-mono text-2xl leading-none tabular-nums text-ink">
+        {hh}:{mm}
+        <span className="text-muted">:{ss}</span>
+      </span>
+      <span className="text-xs text-muted">{formatWeekday(now)}</span>
     </div>
   );
 }
