@@ -40,9 +40,6 @@ export function NotificationsSettingsCard() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-base font-semibold tracking-tight text-ink">Уведомления</h2>
-          <p className="text-xs text-muted">
-            Системное уведомление о завершении фазы — полезно, когда вкладка в фоне или свёрнута
-          </p>
         </div>
 
         <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">

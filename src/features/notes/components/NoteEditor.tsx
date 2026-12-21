@@ -17,10 +17,6 @@ export function NoteEditor() {
     return (
       <Card className="flex flex-col items-center justify-center gap-2 py-16 text-center">
         <p className="text-sm text-muted">Выберите заметку в списке или создайте новую</p>
-        <p className="text-xs text-muted">
-          Текст сохраняется автоматически во время ввода, а также при потере фокуса и закрытии
-          вкладки
-        </p>
       </Card>
     );
   }

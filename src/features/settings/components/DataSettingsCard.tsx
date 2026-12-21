@@ -88,10 +88,6 @@ export function DataSettingsCard() {
     <Card className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-semibold tracking-tight text-ink">Данные</h2>
-        <p className="text-xs text-muted">
-          Резервная копия настроек, задач и заметок в JSON-файле. Изображения фонов в файл не входят
-          — на новом устройстве их нужно загрузить заново.
-        </p>
       </div>
 
       <div className="flex flex-wrap gap-2">

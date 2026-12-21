@@ -19,9 +19,6 @@ export function BackgroundSettingsCard() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-base font-semibold tracking-tight text-ink">Фон</h2>
-          <p className="text-xs text-muted">
-            Палитру задаёт тема, здесь — движение и читаемость поверх фона
-          </p>
         </div>
 
         <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">
@@ -77,9 +74,6 @@ export function BackgroundSettingsCard() {
           onChange={(event) => setOverlayOpacity(Number(event.target.value) / 100)}
           className="w-full accent-[var(--accent)]"
         />
-        <span className="text-xs text-muted">
-          Приглушает фон, чтобы текст и карточки оставались читаемыми
-        </span>
       </label>
 
       <label className="flex flex-col gap-2">
@@ -97,11 +91,6 @@ export function BackgroundSettingsCard() {
           className="w-full accent-[var(--accent)]"
         />
       </label>
-
-      <p className="text-xs text-muted">
-        При системной настройке «уменьшить движение» фон рисуется статичным кадром, а в фоновой
-        вкладке анимация останавливается — это экономит заряд батареи.
-      </p>
     </Card>
   );
 }

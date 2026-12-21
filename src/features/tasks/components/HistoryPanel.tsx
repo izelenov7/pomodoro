@@ -67,7 +67,6 @@ export function HistoryPanel() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-0.5">
           <h2 className="text-base font-semibold tracking-tight text-ink">История</h2>
-          <p className="text-xs text-muted">Дни, в которые были задачи</p>
         </div>
         <Button size="sm" variant="secondary" onClick={() => void closeHistory()}>
           К сегодняшним

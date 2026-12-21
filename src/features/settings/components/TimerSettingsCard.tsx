@@ -77,7 +77,6 @@ export function TimerSettingsCard() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-base font-semibold tracking-tight text-ink">Таймер</h2>
-          <p className="text-xs text-muted">Длительность фаз и порядок циклов</p>
         </div>
 
         <Button
@@ -111,12 +110,6 @@ export function TimerSettingsCard() {
         />
         Автоматически начинать следующую фазу
       </label>
-
-      <p className="text-xs leading-relaxed text-muted">
-        Изменения применяются сразу: остаток фазы в покое и на паузе пересчитывается, а идущая фаза
-        завершается с прежней длительностью. Значения хранятся в браузере и переживают перезагрузку
-        страницы.
-      </p>
     </Card>
   );
 }

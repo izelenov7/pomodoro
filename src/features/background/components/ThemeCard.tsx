@@ -11,9 +11,6 @@ export function ThemeCard() {
     <Card className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-semibold tracking-tight text-ink">Тема</h2>
-        <p className="text-xs text-muted">
-          Тема задаёт цвета интерфейса, палитру фона и его фирменный эффект
-        </p>
       </div>
 
       <div role="radiogroup" aria-label="Тема оформления" className="grid gap-2 sm:grid-cols-2">

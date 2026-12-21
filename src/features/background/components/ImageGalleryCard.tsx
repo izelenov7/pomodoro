@@ -124,9 +124,6 @@ export function ImageGalleryCard() {
     <Card className="flex flex-col gap-5">
       <div className="flex flex-col gap-1">
         <h2 className="text-base font-semibold tracking-tight text-ink">Своё изображение</h2>
-        <p className="text-xs text-muted">
-          Картинки хранятся в IndexedDB браузера и не покидают устройство
-        </p>
       </div>
 
       <div role="radiogroup" aria-label="Источник фона" className="flex flex-wrap gap-2">

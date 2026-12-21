@@ -15,9 +15,6 @@ export function AppShell() {
           <ViewNav />
           <ViewOutlet />
         </main>
-        <footer className="mx-auto w-full max-w-3xl px-4 pb-6 text-center text-xs text-muted sm:px-6">
-          Все данные хранятся локально в браузере
-        </footer>
       </div>
     </>
   );

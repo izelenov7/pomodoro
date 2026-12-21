@@ -70,9 +70,6 @@ export function SoundSettingsCard() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-base font-semibold tracking-tight text-ink">Звук</h2>
-          <p className="text-xs text-muted">
-            Сигналы синтезируются в браузере, аудиофайлы не загружаются
-          </p>
         </div>
 
         <label className="flex cursor-pointer items-center gap-2 text-sm text-muted">
@@ -122,11 +119,6 @@ export function SoundSettingsCard() {
           onPreview={preview}
         />
       </div>
-
-      <p className="text-xs text-muted">
-        Флажок влияет только на автоматический сигнал в конце фазы: кнопки «Прослушать» работают
-        всегда.
-      </p>
     </Card>
   );
 }
