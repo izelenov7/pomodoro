@@ -53,6 +53,13 @@ export default defineConfig(({ command }) => {
     build: {
       outDir: 'dist',
       target: 'es2022',
+      // Вторая точка входа: страница справки help.html в том же стиле и теме
+      rollupOptions: {
+        input: {
+          main: fileURLToPath(new URL('./index.html', import.meta.url)),
+          help: fileURLToPath(new URL('./help.html', import.meta.url)),
+        },
+      },
     },
     test: {
       environment: 'jsdom',

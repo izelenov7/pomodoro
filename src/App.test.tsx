@@ -73,12 +73,11 @@ describe('App', () => {
     expect(link.getAttribute('target')).toBe('_blank');
   });
 
-  it('в шапке есть кнопка справки', async () => {
-    const user = userEvent.setup();
+  it('в шапке есть кнопка справки, ведущая на отдельную страницу', () => {
     render(<App />);
 
-    await user.click(screen.getByLabelText('Как пользоваться приложением'));
+    const link = screen.getByLabelText('Как пользоваться приложением');
 
-    expect(await screen.findByRole('dialog')).toBeTruthy();
+    expect(link.getAttribute('href')).toBe('/help.html');
   });
 });

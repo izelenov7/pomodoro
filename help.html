@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="Как работает техника помодоро и это приложение." />
+    <meta name="theme-color" content="#f8fafc" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Как всё работает — Помодоро</title>
+    <script>
+      (function () {
+        var themes = {
+          daylight: { scheme: 'light', meta: '#f8fafc' },
+          morning: { scheme: 'light', meta: '#fff8f0' },
+          night: { scheme: 'dark', meta: '#0b1120' },
+          forest: { scheme: 'dark', meta: '#071a15' },
+          sunset: { scheme: 'dark', meta: '#1a0b16' },
+        };
+        var legacy = { light: 'daylight', dark: 'night' };
+        var root = document.documentElement;
+
+        function apply(theme) {
+          root.setAttribute('data-theme', theme);
+          root.setAttribute('data-scheme', themes[theme].scheme);
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', themes[theme].meta);
+        }
+
+        try {
+          var stored = localStorage.getItem('pomodoro:theme');
+          var theme = themes[stored] ? stored : legacy[stored];
+
+          if (!theme) {
+            theme = window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'night'
+              : 'daylight';
+          }
+
+          apply(theme);
+        } catch (error) {
+          apply('daylight');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/help/main.tsx"></script>
+  </body>
+</html>
