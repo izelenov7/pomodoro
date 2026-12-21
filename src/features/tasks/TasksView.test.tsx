@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/shared/db/database';
-import { toDayKey } from './lib/day';
+import { toDayKey } from '@/shared/lib/day';
 import { addTasks } from './lib/taskStorage';
 import { useTasksStore } from './store/tasksStore';
 import { TasksView } from './TasksView';

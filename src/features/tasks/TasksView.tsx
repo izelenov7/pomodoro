@@ -1,12 +1,12 @@
 import { useEffect } from 'react';
 import { Reorder } from 'motion/react';
 import { Button, Card } from '@/shared/ui';
-import { formatDayLabel } from './lib/day';
+import { formatDayLabel } from '@/shared/lib/day';
 import { useTasksStore } from './store/tasksStore';
 import { HistoryPanel } from './components/HistoryPanel';
 import { TaskInput } from './components/TaskInput';
 import { TaskItem } from './components/TaskItem';
-import { UndoToast } from './components/UndoToast';
+import { TasksUndoToast } from './components/UndoToast';
 import { useCurrentDay } from './hooks/useCurrentDay';
 
 export function TasksView() {
@@ -32,7 +32,7 @@ export function TasksView() {
     return (
       <div className="flex flex-col gap-4">
         <HistoryPanel />
-        <UndoToast />
+        <TasksUndoToast />
       </div>
     );
   }
@@ -107,7 +107,7 @@ export function TasksView() {
         )}
       </Card>
 
-      <UndoToast />
+      <TasksUndoToast />
     </div>
   );
 }

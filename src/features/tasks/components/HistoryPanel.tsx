@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Card } from '@/shared/ui';
-import { formatDayLabel } from '../lib/day';
+import { formatDayLabel } from '@/shared/lib/day';
 import { useTasksStore } from '../store/tasksStore';
 import { StaticTaskItem } from './TaskItem';
 

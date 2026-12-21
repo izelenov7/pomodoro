@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { TaskRecord } from '@/shared/db/database';
 import { loadActiveTaskId, saveActiveTaskId } from '../lib/activeTaskStorage';
-import { toDayKey } from '../lib/day';
+import { toDayKey } from '@/shared/lib/day';
 import {
   addTasks,
   deleteTask,

@@ -3,7 +3,7 @@ import { act } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { db } from '@/shared/db/database';
 import { ACTIVE_TASK_STORAGE_KEY } from '../lib/activeTaskStorage';
-import { toDayKey } from '../lib/day';
+import { toDayKey } from '@/shared/lib/day';
 import { addTasks, listTasksForDay } from '../lib/taskStorage';
 import { useTasksStore } from './tasksStore';
 

@@ -3,7 +3,7 @@ import { act, renderHook } from '@testing-library/react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { emitTimerEvents } from '@/features/timer/lib/timerEvents';
 import { db } from '@/shared/db/database';
-import { toDayKey } from '../lib/day';
+import { toDayKey } from '@/shared/lib/day';
 import { useTasksStore } from '../store/tasksStore';
 import { useFocusCounting } from './useFocusCounting';
 

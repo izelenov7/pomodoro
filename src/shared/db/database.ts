@@ -24,15 +24,24 @@ export interface TaskRecord {
   focusCount: number;
 }
 
+export interface NoteRecord {
+  id?: number;
+  title: string;
+  body: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
 /**
  * IndexedDB нужен для данных, которые не помещаются в localStorage (изображения) и для коллекций
- * (задачи, дальше заметки). Настройки намеренно остались в localStorage: они мелкие и читаются
+ * (задачи, заметки). Настройки намеренно остались в localStorage: они мелкие и читаются
  * синхронно до первого кадра. Активная задача хранится там же указателем `pomodoro:active-task`:
  * булевы значения в IndexedDB не индексируются.
  */
 class PomodoroDatabase extends Dexie {
   images!: Table<BackgroundImageRecord, number>;
   tasks!: Table<TaskRecord, number>;
+  notes!: Table<NoteRecord, number>;
 
   constructor() {
     super('pomodoro');
@@ -44,6 +53,12 @@ class PomodoroDatabase extends Dexie {
     this.version(2).stores({
       images: '++id, createdAt',
       tasks: '++id, day, [day+order], createdAt',
+    });
+
+    this.version(3).stores({
+      images: '++id, createdAt',
+      tasks: '++id, day, [day+order], createdAt',
+      notes: '++id, updatedAt, createdAt',
     });
   }
 }
