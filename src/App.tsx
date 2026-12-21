@@ -1,6 +1,7 @@
 import { MotionConfig } from 'motion/react';
 import { AppShell } from '@/app/layout/AppShell';
 import { useThemeSync } from '@/features/background/hooks/useThemeSync';
+import { usePhaseNotifications } from '@/features/settings/hooks/usePhaseNotifications';
 import { usePhaseSounds } from '@/features/settings/hooks/usePhaseSounds';
 import { useFocusCounting } from '@/features/tasks/hooks/useFocusCounting';
 import { useTimerDocumentTitle } from '@/features/timer/hooks/useTimerDocumentTitle';
@@ -13,6 +14,7 @@ export default function App() {
   useTimerDocumentTitle();
   useTimerHotkeys();
   usePhaseSounds();
+  usePhaseNotifications();
   useFocusCounting();
 
   return (

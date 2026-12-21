@@ -79,6 +79,8 @@
 | Тесты | Vitest + @testing-library/react + jsdom + fake-indexeddb | 5.1.2 / 16.3.3 / 31.3.0 / 6.2.9 | Единый раннер с Vite; fake-indexeddb нужен для тестов Dexie |
 | E2E (опционально) | @playwright/test | 1.66.0 | Подключать на шаге полировки, если потребуется |
 | PWA | vite-plugin-pwa | 2.0.0 | peer поддерживает `vite ^8.0.0`; service worker, офлайн-кэш, манифест |
+| Шрифты | @fontsource-variable (Inter, JetBrains Mono) | 5.3.2 / 5.3.1 | self-hosted: офлайн-PWA несовместим с CDN Google Fonts; переезд на шаге 8 |
+| Генерация иконок | sharp (devDependency) | 0.35.6 | PWA-иконки из favicon.svg скриптом `npm run icons`, без ручной работы |
 | Линт | ESLint (flat config) + typescript-eslint + eslint-plugin-react-hooks | 10.17.0 / 8.76.0 / 7.1.1 | Как в dig-web |
 | Формат | Prettier | 3.10.3 | Единый стиль без ручных споров об отступах |
 | CI/CD | GitHub Actions -> GitHub Pages | - | Автодеплой по push в `main` |
@@ -117,10 +119,11 @@ pomodoro/
 ├── .prettierrc.json / .prettierignore / .editorconfig
 ├── .gitattributes                 # * text=auto eol=lf (Windows нормализует LF -> CRLF)
 ├── scripts/
-│   └── renderSounds.ts            # офлайн-рендер сигналов в WAV и спектральная проверка (npm run audio:verify)
+│   ├── renderSounds.ts            # офлайн-рендер сигналов в WAV и спектральная проверка (npm run audio:verify)
+│   └── generateIcons.mjs          # PWA-иконки из favicon.svg через sharp (npm run icons)
 ├── public/
 │   ├── favicon.svg
-│   └── icons/                     # (шаг 8) PWA-иконки, maskable
+│   └── icons/                     # PWA-иконки: 192, 512, maskable 512, apple-touch 180 (шаг 8)
 └── src/
     ├── main.tsx
     ├── App.tsx                    # композиция: useThemeSync + AppShell
@@ -140,11 +143,13 @@ pomodoro/
     │   ├── notes/                 # готово (шаг 6): lib (notes, noteStorage), store/notesStore,
     │   │                          # components (NotesList, NoteEditor, NotesUndoToast),
     │   │                          # NotesView, тесты
-    │   ├── settings/              # готово (шаги 3, 7A, 7B): lib (soundSettings, backup),
-    │   │                          # store/soundStore, hooks/usePhaseSounds, components
-    │   │                          # (SoundSettingsCard, TimerSettingsCard, DataSettingsCard);
-    │   │                          # SettingsView собирает карточки таймера, темы, фона,
-    │   │                          # галереи, звука и данных данных
+    │   ├── settings/              # готово (шаги 3, 7A, 7B, 8): lib (soundSettings, backup,
+    │   │                          # notifications, notificationSettings), store/soundStore,
+    │   │                          # hooks (usePhaseSounds, usePhaseNotifications), components
+    │   │                          # (SoundSettingsCard, TimerSettingsCard,
+    │   │                          # NotificationsSettingsCard, DataSettingsCard); SettingsView
+    │   │                          # собирает карточки таймера, темы, фона, галереи, звука,
+    │   │                          # уведомлений и данных данных
     │   └── background/            # готово (4A + 4B): lib (themes, themeStorage, effects, random,
     │                              # grain, backgroundSettings, imageStorage, imageDecode),
     │                              # store (backgroundStore, imageStore), hooks/useThemeSync,
@@ -313,10 +318,27 @@ pomodoro/
   по наивному ДПФ с окном Хэнна (допуск 2%), затухание хвоста (tail/head RMS < 2%), нулевой первый
   отсчёт, уровень RMS и размер WAV. При любом провале — ненулевой код возврата.
 
-### 5.6 PWA
+### 5.6 PWA (реализовано на шаге 8)
 
-- `vite-plugin-pwa`: precache статики, манифест, иконки (включая maskable), offline-fallback.
-- Уведомления о завершении фазы — Notification API, при недоступности — звуковой сигнал и визуальное оповещение.
+- `vite-plugin-pwa` 2.0.0, режим `generateSW`, `registerType: 'autoUpdate'`: новый service
+  worker активируется сам при следующем открытии, без плашек и ожидания. В dev плагин выключен
+  (devOptions по умолчанию) — SW существует только в продакшен-сборке.
+- Precache 33 записи (~982 КиБ): js/css/html/svg/png/woff2/webmanifest по `globPatterns`;
+  `navigateFallback: index.html` для навигации SPA. Офлайн работает целиком: шрифты
+  self-hosted (`@fontsource-variable/inter` и `@fontsource-variable/jetbrains-mono`, сабсеты
+  включая кириллицу), внешних CDN больше нет — `<link>` на Google Fonts удалён из `index.html`
+  (решение от 2026-12-14).
+- Манифест: «Помодоро», `display: standalone`, `start_url: '.'`, scope выводится из `base`
+  (`/pomodoro/`); иконки 192, 512, maskable 512 и apple-touch 180 генерируются из
+  `favicon.svg` скриптом `scripts/generateIcons.mjs` (sharp): maskable и apple-touch получают
+  сплошной фон `#f8fafc` и уменьшенную марку в центре — безопасная зона maskable и отсутствие
+  прозрачности у iOS.
+- Уведомления о завершении фазы: `lib/notifications.ts` + `hooks/usePhaseNotifications.ts`
+  (подписка на эмиттер `phaseCompleted`, флаг согласия читается в момент события). Явный
+  переключатель в карточке «Уведомления»: согласие — `localStorage['pomodoro:notifications']`,
+  разрешение — Notification API; при запрете браузера переключатель заблокирован с подсказкой,
+  при отсутствии API — подсказка про звук и визуальное оповещение. Заголовок — завершившаяся
+  фаза, текст — следующая, один тег: новое уведомление заменяет прежнее.
 
 ### 5.7 Деплой
 
@@ -531,7 +553,7 @@ pomodoro/
 | 6 | Заметки: заголовок + текст, автосохранение, персистентность | Готово 2026-12-21 |
 | 7A | Настройки: карточка «Таймер», полный экран настроек, персистентность состояния таймера между перезагрузками | Готово 2026-12-21 |
 | 7B | Импорт/экспорт данных: JSON-файл (настройки, задачи, заметки; без изображений) | Готово 2026-12-21 |
-| 8 | PWA: офлайн, установка, иконки, уведомления | Не начат |
+| 8 | PWA: офлайн, установка, иконки, уведомления | Готово 2026-12-21 |
 | 9 | Полировка: a11y, горячие клавиши, мобильная адаптация, e2e, финальный деплой | Не начат |
 
 ### Шаг 0 — итог (2026-12-14)
@@ -770,6 +792,28 @@ gzip 6.14 КБ. Dev-сервер отдаёт `/`, `TimerSettingsCard.tsx`, `sta
 чанк `database-*.js` 98.01 КБ / gzip 31.36 КБ, CSS 27.55 КБ / gzip 6.14 КБ. Dev-сервер отдаёт
 `/`, `DataSettingsCard.tsx` и `backup.ts` со статусом 200.
 
+### Шаг 8 — итог (2026-12-21)
+
+PWA и уведомления. Зависимости: `vite-plugin-pwa` 2.0.0, `sharp` 0.35.6 (dev),
+`@fontsource-variable/inter` 5.3.2, `@fontsource-variable/jetbrains-mono` 5.3.1. Создано:
+`scripts/generateIcons.mjs` (иконки 192/512/maskable 512/apple-touch 180 из favicon.svg,
+скрипт `npm run icons`) и `public/icons/`; `features/settings/lib/notifications.ts`
+(поддержка, разрешение, показ «фаза + следующая» с одним тегом),
+`lib/notificationSettings.ts` (флаг согласия), `hooks/usePhaseNotifications.ts` (подписка на
+`phaseCompleted`), `components/NotificationsSettingsCard.tsx` (переключатель, подсказки для
+default/denied/unsupported); тесты notificationSettings 3, notifications 4,
+usePhaseNotifications 3, NotificationsSettingsCard 5. Изменено: `vite.config.ts` (VitePWA:
+манифест, precache, navigateFallback, autoUpdate), `index.html` (убран Google Fonts, добавлен
+apple-touch-icon), `main.tsx` (импорты шрифтов), `styles/index.css` (variable-семейства в
+токенах), `App.tsx` (монтирование usePhaseNotifications), `SettingsView.tsx` (карточка
+«Уведомления»), `package.json` (скрипт `icons`).
+
+Сборка: precache 33 записи (981.82 КиБ); в `dist/` появились `sw.js`, `workbox-*.js`,
+`registerSW.js`, `manifest.webmanifest` (scope `/pomodoro/`, иконки относительные); шрифты —
+12 woff2-сабсетов, включая кириллицу; CSS 34.12 КБ / gzip 9.23 КБ (правила @font-face),
+стартовый JS 452.27 КБ / gzip 145.26 КБ. Проверки: `typecheck` — 0 ошибок, `lint` — 0 ошибок,
+`test` — **369 тестов в 45 файлах**, все прошли (+15), `format:check` — чисто.
+
 ---
 
 ## 9. Журнал решений
@@ -855,6 +899,12 @@ gzip 6.14 КБ. Dev-сервер отдаёт `/`, `TimerSettingsCard.tsx`, `sta
 | 2026-12-21 | Импорт применяет настройки к живым сторам (`replaceAll`, `updateSettings`) без перезагрузки | Пользователь видит результат сразу: тема, звук и таймер переключаются на импортированные |
 | 2026-12-21 | При импорте сбрасываются плашки «Отменить» задач и заметок | Они относятся к уже заменённым данным — восстановление из них испортило бы результат импорта |
 | 2026-12-21 | `activeTaskId` импортируется только при наличии такой задачи в файле | Висячий указатель после полной замены не имеет смысла |
+| 2026-12-21 | Разрешение на уведомления — явный переключатель в карточке «Уведомления», согласие отдельно в localStorage | Выбор пользователя: промпт с контекстом отклоняют реже; флаг согласия и permission браузера — разные сущности |
+| 2026-12-21 | Уведомление: заголовок — завершившаяся фаза, текст — следующая, один тег на все | Выбор пользователя: достаточно контекста без открытия вкладки; тег заменяет прежнее уведомление вместо стопки |
+| 2026-12-21 | Service worker обновляется автоматически (autoUpdate), без плашек | Выбор пользователя: личное приложение без долгих сессий — лишний UI ожидания не нужен |
+| 2026-12-21 | Шрифты self-hosted через @fontsource-variable, Google Fonts удалён | Решение от 2026-12-14: внешний CDN несовместим с офлайн-PWA; woff2-сабсеты уходят в precache |
+| 2026-12-21 | Иконки генерируются скриптом из favicon.svg (sharp); maskable и apple-touch — со сплошным фоном и уменьшенной маркой | Безопасная зона maskable ~80%, iOS игнорирует прозрачность; скрипт воспроизводим через `npm run icons` |
+| 2026-12-21 | vite-plugin-pwa выключен в dev | SW на dev-сервере мешал бы HMR и отладке; офлайн проверяется на продакшен-сборке |
 
 ---
 

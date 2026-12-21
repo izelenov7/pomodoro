@@ -2,6 +2,7 @@ import { BackgroundSettingsCard } from '@/features/background/components/Backgro
 import { ImageGalleryCard } from '@/features/background/components/ImageGalleryCard';
 import { ThemeCard } from '@/features/background/components/ThemeCard';
 import { DataSettingsCard } from './components/DataSettingsCard';
+import { NotificationsSettingsCard } from './components/NotificationsSettingsCard';
 import { SoundSettingsCard } from './components/SoundSettingsCard';
 import { TimerSettingsCard } from './components/TimerSettingsCard';
 
@@ -13,6 +14,7 @@ export function SettingsView() {
       <BackgroundSettingsCard />
       <ImageGalleryCard />
       <SoundSettingsCard />
+      <NotificationsSettingsCard />
       <DataSettingsCard />
     </div>
   );
