@@ -21,9 +21,9 @@ describe('weatherInfo', () => {
 
 describe('formatTemperature', () => {
   it('округляет до целых градусов в формате пользователя', () => {
-    expect(formatTemperature(-1.4)).toBe('-1 C');
-    expect(formatTemperature(-0.4)).toBe('0 C');
-    expect(formatTemperature(2.5)).toBe('3 C');
-    expect(formatTemperature(21)).toBe('21 C');
+    expect(formatTemperature(-1.4)).toBe('-1 °C');
+    expect(formatTemperature(-0.4)).toBe('0 °C');
+    expect(formatTemperature(2.5)).toBe('3 °C');
+    expect(formatTemperature(21)).toBe('21 °C');
   });
 });

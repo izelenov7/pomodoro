@@ -54,7 +54,7 @@ describe('CurrentClock', () => {
     try {
       render(<CurrentClock />);
 
-      expect(await screen.findByText('-1 C Пасмурно')).toBeTruthy();
+      expect(await screen.findByText('-1 °C Пасмурно')).toBeTruthy();
     } finally {
       vi.unstubAllGlobals();
       Reflect.deleteProperty(window.navigator, 'geolocation');
@@ -66,7 +66,7 @@ describe('CurrentClock', () => {
     render(<CurrentClock />);
 
     expect(
-      screen.queryByText(/C (Ясно|Облачно|Пасмурно|Туман|Морось|Дождь|Снег|Ливень|Гроза)/),
+      screen.queryByText(/°C (Ясно|Облачно|Пасмурно|Туман|Морось|Дождь|Снег|Ливень|Гроза)/),
     ).toBeNull();
   });
 });

@@ -30,7 +30,7 @@ export function weatherInfo(code: number): WeatherInfo {
   return WMO_TABLE.find((entry) => entry.codes.includes(code))?.info ?? FALLBACK_INFO;
 }
 
-/** Температура целыми градусами, как в запросе пользователя: `-1 C` */
+/** Температура целыми градусами со знаком градуса: `-1 °C` */
 export function formatTemperature(temperature: number): string {
-  return `${Math.round(temperature)} C`;
+  return `${Math.round(temperature)} °C`;
 }

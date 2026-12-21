@@ -44,7 +44,7 @@ export function CurrentClock() {
       </span>
       <span className="text-xs text-muted">{formatWeekday(now)}</span>
       {weather && info ? (
-        <span className="flex items-center gap-1.5 text-xs text-muted">
+        <span className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
           <span>
             {formatTemperature(weather.temperature)} {info.label}
           </span>
