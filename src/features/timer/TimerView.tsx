@@ -1,4 +1,5 @@
 import { motion } from 'motion/react';
+import { ActiveTaskLine } from '@/features/tasks/components/ActiveTaskLine';
 import { useDebugMode } from '@/shared/hooks/useDebugMode';
 import { CycleDots } from './components/CycleDots';
 import { PhaseBadge } from './components/PhaseBadge';
@@ -32,6 +33,8 @@ export function TimerView() {
       <PhaseBadge phase={phase} status={status} />
 
       <TimerRing phase={phase} status={status} remainingMs={remainingMs} totalMs={totalMs} />
+
+      <ActiveTaskLine />
 
       <CycleDots
         cycles={cyclesUntilLongBreak}

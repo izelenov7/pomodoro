@@ -1,8 +1,7 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Reorder, useDragControls } from 'motion/react';
+import { Reorder, motion, useDragControls } from 'motion/react';
 import type { TaskRecord } from '@/shared/db/database';
 import { cn } from '@/shared/lib/utils';
-import { Button } from '@/shared/ui';
 import { useTasksStore } from '../store/tasksStore';
 
 function GripIcon() {
@@ -34,6 +33,89 @@ function ChevronIcon({ direction }: { direction: 'up' | 'down' }) {
     >
       <path d="M4 6l4 4 4-4" />
     </svg>
+  );
+}
+
+function TrashIcon() {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M2.5 4h11M6.5 4V2.8h3V4M4 4l.7 9.2h6.6L12 4M6.6 6.5v4.2M9.4 6.5v4.2" />
+    </svg>
+  );
+}
+
+export function PinIcon({ filled }: { filled: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      width="14"
+      height="14"
+      fill={filled ? 'currentColor' : 'none'}
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9.8 2.2 13.8 6.2 11.6 7.3 11 10.4 5.6 5 8.7 4.4Z" />
+      <path d="M5.6 5 2.5 13.5 8 8.6" />
+    </svg>
+  );
+}
+
+const ICON_BUTTON_CLASS =
+  'rounded-lg p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-30';
+
+/** Круглый чекбокс с пружинной галочкой: отметка не меняет раскладку ряда */
+function CheckButton({
+  done,
+  title,
+  onToggle,
+}: {
+  done: boolean;
+  title: string;
+  onToggle: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={done}
+      aria-label={`Отметить выполнение: ${title}`}
+      onClick={onToggle}
+      className={cn(
+        'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border transition-colors duration-300',
+        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
+        done ? 'border-accent bg-accent text-accent-contrast' : 'border-muted hover:border-ink',
+      )}
+    >
+      <motion.svg
+        viewBox="0 0 12 12"
+        width="12"
+        height="12"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+        initial={false}
+        animate={{ scale: done ? 1 : 0, opacity: done ? 1 : 0 }}
+        transition={{ type: 'spring', stiffness: 520, damping: 32 }}
+      >
+        <path d="M2.5 6.2 4.8 8.5 9.5 3.8" />
+      </motion.svg>
+    </button>
   );
 }
 
@@ -89,80 +171,80 @@ export function TaskRow({ task, index, total, readOnly = false, dragHandle }: Ta
 
   return (
     <>
-      {dragHandle}
+      <CheckButton done={task.done} title={task.title} onToggle={() => void toggle(id)} />
 
-      <input
-        type="checkbox"
-        checked={task.done}
-        onChange={() => void toggle(id)}
-        aria-label={`Отметить выполнение: ${task.title}`}
-        className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]"
-      />
+      {editing ? (
+        <input
+          autoFocus
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+          onBlur={commitEditing}
+          onKeyDown={handleEditKeyDown}
+          aria-label="Название задачи"
+          className="h-8 min-w-0 flex-1 rounded-lg border border-line bg-surface-solid px-2 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+        />
+      ) : (
+        <button
+          type="button"
+          onClick={readOnly ? undefined : startEditing}
+          aria-label={`Изменить название: ${task.title}`}
+          className={cn(
+            'min-w-0 flex-1 truncate text-left text-sm transition-colors duration-300',
+            task.done ? 'text-muted line-through' : 'text-ink',
+            readOnly ? 'cursor-default' : 'hover:text-accent',
+          )}
+        >
+          {task.title}
+        </button>
+      )}
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {editing ? (
-          <input
-            autoFocus
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onBlur={commitEditing}
-            onKeyDown={handleEditKeyDown}
-            aria-label="Название задачи"
-            className="w-full rounded-lg border border-line bg-surface-solid px-2 py-1 text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
-          />
-        ) : (
+      {task.focusCount > 0 ? (
+        <span className="shrink-0 rounded-md bg-surface-muted px-1.5 py-0.5 font-mono text-[11px] leading-none text-muted">
+          фокусов: {task.focusCount}
+        </span>
+      ) : null}
+
+      {readOnly ? (
+        task.day === today ? null : (
           <button
             type="button"
-            onClick={readOnly ? undefined : startEditing}
-            aria-label={`Изменить название: ${task.title}`}
-            className={cn(
-              'truncate text-left text-sm',
-              task.done ? 'text-muted line-through' : 'text-ink',
-              readOnly ? 'cursor-default' : 'hover:text-accent',
-            )}
+            onClick={() => void moveToToday(id)}
+            className="shrink-0 rounded-lg text-xs underline underline-offset-2 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
           >
-            {task.title}
+            перенести на сегодня
           </button>
-        )}
-
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-          {task.focusCount > 0 ? (
-            <span className="font-mono">фокусов: {task.focusCount}</span>
-          ) : null}
-
-          {readOnly ? (
-            task.day === today ? null : (
-              <button
-                type="button"
-                onClick={() => void moveToToday(id)}
-                className="underline underline-offset-2 hover:text-ink"
-              >
-                перенести на сегодня
-              </button>
-            )
-          ) : task.done ? null : (
-            <button
-              type="button"
-              onClick={() => void setActive(isActive ? null : id)}
-              className={cn(
-                'underline underline-offset-2 hover:text-ink',
-                isActive && 'font-medium text-accent',
-              )}
-            >
-              {isActive ? 'активная задача' : 'сделать активной'}
-            </button>
+        )
+      ) : (
+        <button
+          type="button"
+          aria-pressed={isActive}
+          aria-label={
+            isActive ? `Снять активную задачу: ${task.title}` : `Сделать активной: ${task.title}`
+          }
+          onClick={() => void setActive(isActive ? null : id)}
+          className={cn(
+            'shrink-0 rounded-lg p-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]',
+            isActive ? 'text-accent' : 'text-muted hover:text-ink',
           )}
-        </div>
-      </div>
+        >
+          <PinIcon filled={isActive} />
+        </button>
+      )}
 
       {readOnly ? null : (
-        <div className="flex shrink-0 items-center gap-1">
+        <div
+          className={cn(
+            'flex shrink-0 items-center gap-0.5 transition-opacity duration-150',
+            'md:opacity-0 md:group-focus-within:opacity-100 md:group-hover:opacity-100',
+          )}
+        >
+          {dragHandle}
           <button
             type="button"
             aria-label="Переместить выше"
             disabled={index === 0}
             onClick={() => void moveByOffset(id, -1)}
-            className="rounded-lg p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-30"
+            className={ICON_BUTTON_CLASS}
           >
             <ChevronIcon direction="up" />
           </button>
@@ -171,26 +253,27 @@ export function TaskRow({ task, index, total, readOnly = false, dragHandle }: Ta
             aria-label="Переместить ниже"
             disabled={index === total - 1}
             onClick={() => void moveByOffset(id, 1)}
-            className="rounded-lg p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-30"
+            className={ICON_BUTTON_CLASS}
           >
             <ChevronIcon direction="down" />
           </button>
-          <Button
-            size="sm"
-            variant="ghost"
+          <button
+            type="button"
             aria-label={`Удалить задачу: ${task.title}`}
             onClick={() => void remove(id)}
+            className={ICON_BUTTON_CLASS}
           >
-            Удалить
-          </Button>
+            <TrashIcon />
+          </button>
         </div>
       )}
     </>
   );
 }
 
+/** Ряд фиксированной высоты: отметка выполнения не меняет структуру и не деформирует список */
 const ROW_CLASS =
-  'flex items-start gap-2 rounded-xl border border-line bg-surface px-3 py-2.5 backdrop-blur-xl';
+  'flex h-12 items-center gap-2.5 rounded-xl border border-line bg-surface px-3 backdrop-blur-xl';
 
 interface TaskItemProps {
   task: TaskRecord;
@@ -210,7 +293,7 @@ export function TaskItem({ task, index, total }: TaskItemProps) {
       as="li"
       dragListener={false}
       dragControls={controls}
-      className={cn(ROW_CLASS, 'transition-colors duration-200', isActive && 'border-accent')}
+      className={cn(ROW_CLASS, 'group transition-colors duration-200', isActive && 'border-accent')}
     >
       <TaskRow
         task={task}
@@ -221,7 +304,7 @@ export function TaskItem({ task, index, total }: TaskItemProps) {
             type="button"
             aria-label="Перетащить задачу"
             onPointerDown={(event) => controls.start(event)}
-            className="mt-0.5 cursor-grab rounded-lg text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] active:cursor-grabbing"
+            className={cn(ICON_BUTTON_CLASS, 'cursor-grab active:cursor-grabbing')}
           >
             <GripIcon />
           </button>

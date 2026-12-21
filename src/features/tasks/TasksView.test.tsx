@@ -74,6 +74,20 @@ describe('TasksView', () => {
     expect(screen.getByText('50%')).toBeTruthy();
   });
 
+  it('отметка выполнения не меняет структуру ряда — деформации нет', async () => {
+    await addTasks(TODAY, ['Первая']);
+    render(<TasksView />);
+
+    const title = await screen.findByLabelText('Изменить название: Первая');
+    const row = title.closest('li');
+    const before = row?.childElementCount;
+
+    fireEvent.click(screen.getByLabelText('Отметить выполнение: Первая'));
+    await waitFor(() => expect(useTasksStore.getState().items[0]?.done).toBe(true));
+
+    expect(row?.childElementCount).toBe(before);
+  });
+
   it('удаление показывает плашку, а «Отменить» возвращает задачу', async () => {
     await addTasks(TODAY, ['Первая']);
     render(<TasksView />);
@@ -111,10 +125,12 @@ describe('TasksView', () => {
     await addTasks(TODAY, ['Первая']);
     render(<TasksView />);
 
-    fireEvent.click(await screen.findByText('сделать активной'));
+    fireEvent.click(await screen.findByLabelText('Сделать активной: Первая'));
 
     await waitFor(() => expect(useTasksStore.getState().activeTask?.title).toBe('Первая'));
-    expect(screen.getByText('активная задача')).toBeTruthy();
+    expect(
+      screen.getByLabelText('Снять активную задачу: Первая').getAttribute('aria-pressed'),
+    ).toBe('true');
   });
 
   it('название правится по клику и сохраняется по потере фокуса', async () => {
@@ -136,7 +152,7 @@ describe('TasksView', () => {
     await addTasks(TODAY, ['Первая']);
     render(<TasksView />);
 
-    fireEvent.click(await screen.findByText('сделать активной'));
+    fireEvent.click(await screen.findByLabelText('Сделать активной: Первая'));
     await waitFor(() => expect(useTasksStore.getState().activeTask?.id).toBeGreaterThan(0));
 
     await useTasksStore.getState().registerCompletedFocus();

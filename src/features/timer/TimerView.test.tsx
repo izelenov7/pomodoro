@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { useTasksStore } from '@/features/tasks/store/tasksStore';
 import { TimerView } from './TimerView';
 import { useTimerTicker } from './hooks/useTimerTicker';
 import { DEFAULT_TIMER_SETTINGS } from './lib/timerEngine';
@@ -20,6 +21,7 @@ describe('TimerView', () => {
   beforeEach(() => {
     window.localStorage.clear();
     window.history.replaceState({}, '', '/');
+    useTasksStore.setState({ activeTask: null, activeTaskId: null });
 
     const store = useTimerStore.getState();
     store.updateSettings({ ...DEFAULT_TIMER_SETTINGS, cyclesUntilLongBreak: 4 });
@@ -124,5 +126,32 @@ describe('TimerView', () => {
 
     expect(screen.getByText('Журнал событий')).toBeTruthy();
     expect(screen.getByRole('img', { name: 'Осталось 25:00 из 25:00' })).toBeTruthy();
+  });
+
+  it('показывает активную задачу под кольцом и сбрасывает её крестиком', async () => {
+    const user = userEvent.setup();
+    useTasksStore.setState({
+      activeTaskId: 5,
+      activeTask: {
+        id: 5,
+        title: 'Пишу отчёт',
+        done: false,
+        day: '2026-12-21',
+        order: 1,
+        createdAt: 1,
+        completedAt: null,
+        focusCount: 2,
+      },
+    });
+
+    render(<TimerView />);
+
+    expect(screen.getByText('Пишу отчёт')).toBeTruthy();
+    expect(screen.getByText('фокусов: 2')).toBeTruthy();
+
+    await user.click(screen.getByLabelText('Сбросить активную задачу'));
+
+    expect(useTasksStore.getState().activeTask).toBeNull();
+    expect(screen.queryByText('Пишу отчёт')).toBeNull();
   });
 });
