@@ -1,80 +1,12 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react';
+import { ChevronDown, ChevronUp, GripVertical, Pin, Trash2 } from 'lucide-react';
 import { Reorder, motion, useDragControls } from 'motion/react';
 import type { TaskRecord } from '@/shared/db/database';
 import { cn } from '@/shared/lib/utils';
 import { useTasksStore } from '../store/tasksStore';
 
-function GripIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-      <circle cx="5" cy="3" r="1.4" />
-      <circle cx="11" cy="3" r="1.4" />
-      <circle cx="5" cy="8" r="1.4" />
-      <circle cx="11" cy="8" r="1.4" />
-      <circle cx="5" cy="13" r="1.4" />
-      <circle cx="11" cy="13" r="1.4" />
-    </svg>
-  );
-}
-
-function ChevronIcon({ direction }: { direction: 'up' | 'down' }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width="14"
-      height="14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      style={direction === 'up' ? { transform: 'rotate(180deg)' } : undefined}
-    >
-      <path d="M4 6l4 4 4-4" />
-    </svg>
-  );
-}
-
-function TrashIcon() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width="14"
-      height="14"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M2.5 4h11M6.5 4V2.8h3V4M4 4l.7 9.2h6.6L12 4M6.6 6.5v4.2M9.4 6.5v4.2" />
-    </svg>
-  );
-}
-
-export function PinIcon({ filled }: { filled: boolean }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width="14"
-      height="14"
-      fill={filled ? 'currentColor' : 'none'}
-      stroke="currentColor"
-      strokeWidth="1.5"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M9.8 2.2 13.8 6.2 11.6 7.3 11 10.4 5.6 5 8.7 4.4Z" />
-      <path d="M5.6 5 2.5 13.5 8 8.6" />
-    </svg>
-  );
-}
-
 const ICON_BUTTON_CLASS =
-  'rounded-lg p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-30';
+  'rounded-lg p-2 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-30';
 
 /** Круглый чекбокс с пружинной галочкой: отметка не меняет раскладку ряда */
 function CheckButton({
@@ -227,7 +159,7 @@ export function TaskRow({ task, index, total, readOnly = false, dragHandle }: Ta
             isActive ? 'text-accent' : 'text-muted hover:text-ink',
           )}
         >
-          <PinIcon filled={isActive} />
+          <Pin size={16} fill={isActive ? 'currentColor' : 'none'} />
         </button>
       )}
 
@@ -246,7 +178,7 @@ export function TaskRow({ task, index, total, readOnly = false, dragHandle }: Ta
             onClick={() => void moveByOffset(id, -1)}
             className={ICON_BUTTON_CLASS}
           >
-            <ChevronIcon direction="up" />
+            <ChevronUp size={16} />
           </button>
           <button
             type="button"
@@ -255,7 +187,7 @@ export function TaskRow({ task, index, total, readOnly = false, dragHandle }: Ta
             onClick={() => void moveByOffset(id, 1)}
             className={ICON_BUTTON_CLASS}
           >
-            <ChevronIcon direction="down" />
+            <ChevronDown size={16} />
           </button>
           <button
             type="button"
@@ -263,7 +195,7 @@ export function TaskRow({ task, index, total, readOnly = false, dragHandle }: Ta
             onClick={() => void remove(id)}
             className={ICON_BUTTON_CLASS}
           >
-            <TrashIcon />
+            <Trash2 size={16} />
           </button>
         </div>
       )}
@@ -306,7 +238,7 @@ export function TaskItem({ task, index, total }: TaskItemProps) {
             onPointerDown={(event) => controls.start(event)}
             className={cn(ICON_BUTTON_CLASS, 'cursor-grab active:cursor-grabbing')}
           >
-            <GripIcon />
+            <GripVertical size={16} />
           </button>
         }
       />

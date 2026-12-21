@@ -1,5 +1,5 @@
+import { Pin, X } from 'lucide-react';
 import { useTasksStore } from '../store/tasksStore';
-import { PinIcon } from './TaskItem';
 
 /**
  * Активная задача показана там, где идёт фокус — под кольцом таймера, а не пилюлей над
@@ -16,7 +16,7 @@ export function ActiveTaskLine() {
   return (
     <div className="flex min-w-0 max-w-full items-center justify-center gap-2 px-2">
       <span className="shrink-0 text-accent">
-        <PinIcon filled />
+        <Pin size={16} fill="currentColor" />
       </span>
       <span className="min-w-0 truncate text-sm text-ink" title={activeTask.title}>
         {activeTask.title}
@@ -30,20 +30,9 @@ export function ActiveTaskLine() {
         type="button"
         aria-label="Сбросить активную задачу"
         onClick={() => void setActive(null)}
-        className="shrink-0 rounded-lg p-1 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+        className="shrink-0 rounded-lg p-1.5 text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
       >
-        <svg
-          viewBox="0 0 16 16"
-          width="12"
-          height="12"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          strokeLinecap="round"
-          aria-hidden="true"
-        >
-          <path d="M4 4l8 8M12 4l-8 8" />
-        </svg>
+        <X size={16} />
       </button>
     </div>
   );
