@@ -31,12 +31,16 @@ export function HelpPage() {
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="mx-auto w-full max-w-3xl px-4 pt-8 pb-2 sm:px-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink">Как всё работает</h1>
+        <h1 className="text-center text-2xl font-semibold tracking-tight text-ink">
+          Как всё работает
+        </h1>
       </header>
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-4 px-4 pb-12 sm:px-6">
         <Card className="flex flex-col gap-3">
-          <h2 className="text-base font-semibold tracking-tight text-ink">Техника помодоро</h2>
+          <h2 className="text-center text-base font-semibold tracking-tight text-ink">
+            Техника помодоро
+          </h2>
           <p className="text-sm leading-relaxed text-muted">
             Помодоро — способ работать отрезками: время сосредоточенной работы, затем перерыв.
             Обычно это 25 минут фокуса и 5 минут отдыха, а после нескольких таких кругов — длинный
@@ -50,7 +54,9 @@ export function HelpPage() {
 
         {APP_SECTIONS.map((section) => (
           <Card key={section.title} className="flex flex-col gap-2">
-            <h2 className="text-base font-semibold tracking-tight text-ink">{section.title}</h2>
+            <h2 className="text-center text-base font-semibold tracking-tight text-ink">
+              {section.title}
+            </h2>
             <p className="text-sm leading-relaxed text-muted">{section.text}</p>
           </Card>
         ))}
