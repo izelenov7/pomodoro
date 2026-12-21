@@ -63,4 +63,22 @@ describe('App', () => {
     expect(useBackgroundStore.getState().themeId).toBe('daylight');
     expect(document.documentElement.dataset.scheme).toBe('light');
   });
+
+  it('внизу страницы есть ссылка на телеграм автора', () => {
+    render(<App />);
+
+    const link = screen.getByRole('link', { name: 'Связаться с автором проекта' });
+
+    expect(link.getAttribute('href')).toBe('https://t.me/igorqx');
+    expect(link.getAttribute('target')).toBe('_blank');
+  });
+
+  it('в шапке есть кнопка справки', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.click(screen.getByLabelText('Как пользоваться приложением'));
+
+    expect(await screen.findByRole('dialog')).toBeTruthy();
+  });
 });

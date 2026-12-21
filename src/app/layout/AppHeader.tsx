@@ -1,3 +1,4 @@
+import { HelpButton } from './HelpButton';
 import { ThemeToggle } from './ThemeToggle';
 
 function BrandMark() {
@@ -34,7 +35,10 @@ export function AppHeader() {
           <p className="text-xs text-muted">Фокус, перерывы, задачи и заметки</p>
         </div>
       </div>
-      <ThemeToggle />
+      <div className="flex items-center gap-2">
+        <HelpButton />
+        <ThemeToggle />
+      </div>
     </header>
   );
 }
