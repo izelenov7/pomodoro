@@ -15,6 +15,8 @@ export interface SoundStore extends SoundSettings {
   setBreakEndSound: (sound: SoundId) => void;
   /** Прослушивание не зависит от флага «Включён»: иначе сигнал не подобрать */
   preview: (sound: SoundId) => void;
+  /** Импорт резервной копии: заменить все настройки разом */
+  replaceAll: (settings: SoundSettings) => void;
 }
 
 const initialSettings = loadSoundSettings();
@@ -36,5 +38,6 @@ export const useSoundStore = create<SoundStore>((set, get) => {
     preview: (sound) => {
       void playSound(sound, get().volume);
     },
+    replaceAll: (settings) => update({ ...settings }),
   };
 });

@@ -7,8 +7,10 @@ import {
   type BackgroundSource,
 } from '../lib/backgroundSettings';
 import {
+  DEFAULT_THEME,
   DEFAULT_THEME_BY_SCHEME,
   isThemeId,
+  normalizeThemeId,
   THEMES,
   type BackgroundEffect,
   type ColorScheme,
@@ -29,6 +31,8 @@ export interface BackgroundStore extends BackgroundSettings {
   setAnimate: (value: boolean) => void;
   setImageDim: (value: number) => void;
   setImageBlur: (value: number) => void;
+  /** Импорт резервной копии: заменить настройки фона и тему разом */
+  replaceAll: (settings: BackgroundSettings, themeId: ThemeId) => void;
 }
 
 const initialSettings = loadBackgroundSettings();
@@ -75,5 +79,13 @@ export const useBackgroundStore = create<BackgroundStore>((set, get) => {
     setAnimate: (animate) => update({ animate }),
     setImageDim: (imageDim) => update({ imageDim }),
     setImageBlur: (imageBlur) => update({ imageBlur }),
+    replaceAll: (settings, themeId) => {
+      const normalized = normalizeBackgroundSettings(settings);
+      const theme = normalizeThemeId(themeId, DEFAULT_THEME);
+
+      saveBackgroundSettings(normalized);
+      saveThemeId(theme);
+      set({ ...normalized, themeId: theme });
+    },
   };
 });

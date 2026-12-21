@@ -60,3 +60,16 @@ export async function restoreNotes(records: NoteRecord[]): Promise<void> {
 
   await table.bulkPut(records);
 }
+
+/** Полная замена таблицы (импорт резервной копии): атомарно, чтобы не потерять данные на середине */
+export async function replaceAllNotes(records: NoteRecord[]): Promise<void> {
+  const { db } = await import('@/shared/db/database');
+
+  await db.transaction('rw', db.notes, async () => {
+    await db.notes.clear();
+
+    if (records.length > 0) {
+      await db.notes.bulkPut(records);
+    }
+  });
+}

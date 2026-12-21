@@ -39,6 +39,26 @@ export async function listTasksForDay(day: string): Promise<TaskRecord[]> {
   return table.where('day').equals(day).sortBy('order');
 }
 
+/** Все задачи за все дни — для резервной копии */
+export async function listAllTasks(): Promise<TaskRecord[]> {
+  const table = await tasks();
+
+  return table.toArray();
+}
+
+/** Полная замена таблицы (импорт резервной копии): атомарно, чтобы не потерять данные на середине */
+export async function replaceAllTasks(records: TaskRecord[]): Promise<void> {
+  const { db } = await import('@/shared/db/database');
+
+  await db.transaction('rw', db.tasks, async () => {
+    await db.tasks.clear();
+
+    if (records.length > 0) {
+      await db.tasks.bulkPut(records);
+    }
+  });
+}
+
 export async function listDaySummaries(): Promise<DaySummary[]> {
   const table = await tasks();
   const all = await table.toArray();
