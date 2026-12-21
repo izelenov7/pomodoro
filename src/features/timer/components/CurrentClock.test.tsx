@@ -32,4 +32,41 @@ describe('CurrentClock', () => {
     });
     expect(container.textContent).toContain('14:06:03');
   });
+
+  it('показывает строку погоды под днём недели, когда геолокация и сеть доступны', async () => {
+    vi.useRealTimers();
+    Object.defineProperty(window.navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        getCurrentPosition: (
+          success: (position: { coords: { latitude: number; longitude: number } }) => void,
+        ) => success({ coords: { latitude: 55.75, longitude: 37.62 } }),
+      },
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => ({
+        ok: true,
+        json: async () => ({ current: { temperature_2m: -1.4, weather_code: 3 } }),
+      })),
+    );
+
+    try {
+      render(<CurrentClock />);
+
+      expect(await screen.findByText('-1 C Пасмурно')).toBeTruthy();
+    } finally {
+      vi.unstubAllGlobals();
+      Reflect.deleteProperty(window.navigator, 'geolocation');
+      window.localStorage.clear();
+    }
+  });
+
+  it('без геолокации строки погоды нет', () => {
+    render(<CurrentClock />);
+
+    expect(
+      screen.queryByText(/C (Ясно|Облачно|Пасмурно|Туман|Морось|Дождь|Снег|Ливень|Гроза)/),
+    ).toBeNull();
+  });
 });
